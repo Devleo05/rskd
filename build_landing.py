@@ -1001,8 +1001,8 @@ footer {
   <div class="wrap footer-grid">
     <div>
       <strong style="color:var(--color-text-primary)">RiskOps – Cybersecurity Risk Intelligence</strong>
-      <div style="margin-top:4px">File-based cyber risk register &amp; security KPI dashboard · Demo data is synthetic · MIT License</div>
-      <div style="margin-top:4px">&copy; 2026 RiskOps Contributors. All rights reserved under the MIT License.</div>
+      <div style="margin-top:4px">File-based cyber risk register &amp; security KPI dashboard · Demo data is synthetic</div>
+      <div style="margin-top:4px">&copy; 2026 RiskOps Contributors.</div>
     </div>
     <div class="footer-links" aria-label="Footer navigation">
       <a href="./dashboard.html">Dashboard</a>
