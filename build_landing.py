@@ -713,7 +713,7 @@ footer {
       <a href="#frameworks">Frameworks</a>
       <a href="#workflow">How It Works</a>
       <a href="#stack">Tech Stack</a>
-      <a href="#documentation">Documentation</a>
+      <a href="./docs.html">Documentation</a>
     </div>
     <div class="nav-actions">
       <a class="btn btn-primary btn-sm" href="./dashboard.html">Explore Dashboard</a>
@@ -737,7 +737,7 @@ footer {
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="./dashboard.html">Explore Dashboard →</a>
-          <a class="btn btn-secondary" href="#documentation">Explore Documentation</a>
+          <a class="btn btn-secondary" href="./docs.html">Explore Documentation</a>
         </div>
         <div class="hero-stats">
           <span><strong>__N_RISKS__</strong> tracked risks</span>
@@ -854,7 +854,6 @@ footer {
           The following modules are planned for upcoming incremental releases and are not yet implemented as standalone web pages:
         </p>
         <div class="planned-list">
-          <span class="badge badge-planned">Documentation / Knowledge Center</span>
           <span class="badge badge-planned">Interactive Risk Methodology Page</span>
           <span class="badge badge-planned">Architecture &amp; Engineering Page</span>
           <span class="badge badge-planned">Interactive Cybersecurity Playground</span>
@@ -971,23 +970,22 @@ footer {
     </div>
   </section>
 
-  <!-- Documentation destination (Coming Soon + existing repo docs) -->
+  <!-- Documentation section -->
   <section id="documentation">
     <div class="wrap">
       <div class="doc-panel">
         <div>
-          <span class="badge badge-planned" style="margin-bottom:8px">Web Knowledge Center · Coming Soon</span>
+          <span class="badge badge-live" style="margin-bottom:8px">Knowledge Center · Implemented</span>
           <h2 style="font-size:19px;margin:0">Documentation &amp; Risk Methodology</h2>
           <p>
-            The dedicated web Documentation / Knowledge Center and interactive Risk Methodology pages are scheduled
-            in the roadmap. In the meantime, you can review the repository's methodology and data schemas directly
-            or jump straight into the live dashboard.
+            Explore the Cybersecurity Knowledge Center covering risk management fundamentals, 5×5 risk assessment,
+            remediation SLAs, exact KPI formulas, ISO/IEC 27001, NIST CSF, COBIT, setup instructions, and FAQs.
           </p>
         </div>
         <div class="doc-actions">
-          <a class="btn btn-primary" href="./dashboard.html">Explore Dashboard</a>
-          <a class="btn btn-secondary" href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Methodology (GitHub)</a>
-          <a class="btn btn-secondary" href="__REPO_URL__/blob/main/README.md" target="_blank" rel="noopener noreferrer">README &amp; Schemas</a>
+          <a class="btn btn-primary" href="./docs.html">Open Knowledge Center →</a>
+          <a class="btn btn-secondary" href="./dashboard.html">Explore Dashboard</a>
+          <a class="btn btn-secondary" href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">METHODOLOGY.md</a>
         </div>
       </div>
     </div>
@@ -1004,7 +1002,7 @@ footer {
     </div>
     <div class="footer-links" aria-label="Footer navigation">
       <a href="./dashboard.html">Dashboard</a>
-      <a href="#documentation">Documentation</a>
+      <a href="./docs.html">Documentation</a>
       <a href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Methodology</a>
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
     </div>
