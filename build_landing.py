@@ -716,6 +716,7 @@ footer {
       <a href="./docs.html">Documentation</a>
       <a href="./methodology.html">Methodology</a>
       <a href="./architecture.html">Architecture</a>
+      <a href="./playground.html">Playground</a>
     </div>
     <div class="nav-actions">
       <a class="btn btn-primary btn-sm" href="./dashboard.html">Explore Dashboard</a>
@@ -856,7 +857,6 @@ footer {
           The following modules are planned for upcoming incremental releases and are not yet implemented as standalone web pages:
         </p>
         <div class="planned-list">
-          <span class="badge badge-planned">Interactive Cybersecurity Playground</span>
           <span class="badge badge-planned">About Page</span>
         </div>
       </div>
@@ -1005,6 +1005,7 @@ footer {
       <a href="./docs.html">Documentation</a>
       <a href="./methodology.html">Methodology</a>
       <a href="./architecture.html">Architecture</a>
+      <a href="./playground.html">Playground</a>
       <a href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Methodology</a>
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
     </div>

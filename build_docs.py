@@ -547,6 +547,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
       <a href="./docs.html" class="current" aria-current="page">Documentation</a>
       <a href="./methodology.html">Methodology</a>
       <a href="./architecture.html">Architecture</a>
+      <a href="./playground.html">Playground</a>
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <button id="themeBtn" class="top-btn" type="button" aria-label="Toggle color theme">Toggle theme</button>
