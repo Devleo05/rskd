@@ -27,6 +27,8 @@ jobs:
         run: python build_docs.py
       - name: Build risk methodology
         run: python build_methodology.py
+      - name: Build architecture page
+        run: python build_architecture.py
       - name: Sanity-check output
         run: |
           test -s dist/dashboard.html
@@ -37,3 +39,5 @@ jobs:
           grep -q "Documentation &amp; Knowledge Center" dist/docs.html
           test -s dist/methodology.html
           grep -q "Cybersecurity Risk Methodology" dist/methodology.html
+          test -s dist/architecture.html
+          grep -q "Technical Architecture &amp; Engineering" dist/architecture.html
