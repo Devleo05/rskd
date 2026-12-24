@@ -714,6 +714,7 @@ footer {
       <a href="#workflow">How It Works</a>
       <a href="#stack">Tech Stack</a>
       <a href="./docs.html">Documentation</a>
+      <a href="./methodology.html">Methodology</a>
     </div>
     <div class="nav-actions">
       <a class="btn btn-primary btn-sm" href="./dashboard.html">Explore Dashboard</a>
@@ -854,7 +855,6 @@ footer {
           The following modules are planned for upcoming incremental releases and are not yet implemented as standalone web pages:
         </p>
         <div class="planned-list">
-          <span class="badge badge-planned">Interactive Risk Methodology Page</span>
           <span class="badge badge-planned">Architecture &amp; Engineering Page</span>
           <span class="badge badge-planned">Interactive Cybersecurity Playground</span>
           <span class="badge badge-planned">About Page</span>
@@ -984,8 +984,8 @@ footer {
         </div>
         <div class="doc-actions">
           <a class="btn btn-primary" href="./docs.html">Open Knowledge Center →</a>
+          <a class="btn btn-secondary" href="./methodology.html">Interactive Methodology</a>
           <a class="btn btn-secondary" href="./dashboard.html">Explore Dashboard</a>
-          <a class="btn btn-secondary" href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">METHODOLOGY.md</a>
         </div>
       </div>
     </div>
@@ -1003,6 +1003,7 @@ footer {
     <div class="footer-links" aria-label="Footer navigation">
       <a href="./dashboard.html">Dashboard</a>
       <a href="./docs.html">Documentation</a>
+      <a href="./methodology.html">Methodology</a>
       <a href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Methodology</a>
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
     </div>
