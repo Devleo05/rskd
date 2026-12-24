@@ -178,80 +178,222 @@ HTML = """<!doctype html>
 <style>
 :root {
   color-scheme: light;
-  --plane: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink2: #52514e;
-  --muted: #898781; --grid: #e1e0d9; --border: rgba(11,11,11,0.10);
-  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
-  --good: #006300; --bad: #d03b3b;
-  --heat0: #f0efec;
+  /* Hackademy core surfaces & neutrals */
+  --color-background: #f5f3eb;
+  --color-surface: #fffef8;
+  --color-surface-elevated: #e9e6da;
+  --color-surface-hover: #ece9df;
+  --color-accent-tint: #eae5f3;
+
+  /* Hackademy brand accents */
+  --color-primary: #7755ab;
+  --color-primary-soft: #ae99e7;
+  --color-primary-hover: #594082;
+  --color-secondary: #c0f75b;
+  --color-secondary-hover: #d3ff89;
+  --color-coral: #f0b493;
+  --color-on-secondary: #20221f;
+
+  /* Typography */
+  --color-text-primary: #20221f;
+  --color-text-secondary: #474b40;
+  --color-text-muted: #62675a;
+
+  /* Borders, grids & shadows */
+  --color-border: #d5d3c8;
+  --color-border-strong: #20221f;
+  --color-grid: #c4c9b7;
+  --color-shadow: rgba(32, 34, 31, 0.14);
+
+  /* Semantic risk & status indicators (from Hackademy) */
+  --color-critical: #913c23;
+  --color-high: #92623c;
+  --color-warning: #f59e0b;
+  --color-warning-ink: #20221f;
+  --color-success: #4f6d2c;
+  --color-success-badge: #527633;
+  --color-badge-ink: #fffef8;
+
+  /* Chart series & heatmap scale */
+  --color-series-1: #913c23;
+  --color-series-2: #f59e0b;
+  --color-series-3: #7755ab;
+  --color-chart-primary: #7755ab;
+  --color-chart-alert: #913c23;
+  --color-chart-positive: #527633;
+
+  --color-heat-0: #e9e6da;
+  --color-heat-1: #eae5f3;
+  --color-heat-2: #d6c8f0;
+  --color-heat-3: #bca5ec;
+  --color-heat-4: #8b68c0;
+  --color-heat-5: #7755ab;
+  --color-heat-6: #594082;
+  --color-heat-ink-light: #20221f;
+  --color-heat-ink-dark: #fffef8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --plane: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7;
-    --muted: #898781; --grid: #2c2c2a; --border: rgba(255,255,255,0.10);
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
-    --good: #0ca30c; --bad: #e66767;
-    --heat0: #262625;
+    --color-background: #14171b;
+    --color-surface: #20221f;
+    --color-surface-elevated: #2b2e29;
+    --color-surface-hover: #3b393e;
+    --color-accent-tint: rgba(174, 153, 231, 0.14);
+
+    --color-primary: #ae99e7;
+    --color-primary-soft: #bca5ec;
+    --color-primary-hover: #8b68c0;
+    --color-secondary: #c0f75b;
+    --color-secondary-hover: #d3ff89;
+    --color-coral: #f0b493;
+    --color-on-secondary: #20221f;
+
+    --color-text-primary: #f5f3eb;
+    --color-text-secondary: #d1d7c6;
+    --color-text-muted: #939b84;
+
+    --color-border: rgba(245, 243, 235, 0.12);
+    --color-border-strong: #c0f75b;
+    --color-grid: #343832;
+    --color-shadow: rgba(0, 0, 0, 0.45);
+
+    --color-critical: #f87171;
+    --color-high: #f0b493;
+    --color-warning: #f59e0b;
+    --color-warning-ink: #20221f;
+    --color-success: #c0f75b;
+    --color-success-badge: #34d399;
+    --color-badge-ink: #14171b;
+
+    --color-series-1: #f87171;
+    --color-series-2: #f59e0b;
+    --color-series-3: #ae99e7;
+    --color-chart-primary: #ae99e7;
+    --color-chart-alert: #f87171;
+    --color-chart-positive: #c0f75b;
+
+    --color-heat-0: #2b2e29;
+    --color-heat-1: #322944;
+    --color-heat-2: #463566;
+    --color-heat-3: #594082;
+    --color-heat-4: #7755ab;
+    --color-heat-5: #8b68c0;
+    --color-heat-6: #ae99e7;
+    --color-heat-ink-light: #20221f;
+    --color-heat-ink-dark: #f5f3eb;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --plane: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink2: #c3c2b7;
-  --muted: #898781; --grid: #2c2c2a; --border: rgba(255,255,255,0.10);
-  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
-  --good: #0ca30c; --bad: #e66767;
-  --heat0: #262625;
+  --color-background: #14171b;
+  --color-surface: #20221f;
+  --color-surface-elevated: #2b2e29;
+  --color-surface-hover: #3b393e;
+  --color-accent-tint: rgba(174, 153, 231, 0.14);
+
+  --color-primary: #ae99e7;
+  --color-primary-soft: #bca5ec;
+  --color-primary-hover: #8b68c0;
+  --color-secondary: #c0f75b;
+  --color-secondary-hover: #d3ff89;
+  --color-coral: #f0b493;
+  --color-on-secondary: #20221f;
+
+  --color-text-primary: #f5f3eb;
+  --color-text-secondary: #d1d7c6;
+  --color-text-muted: #939b84;
+
+  --color-border: rgba(245, 243, 235, 0.12);
+  --color-border-strong: #c0f75b;
+  --color-grid: #343832;
+  --color-shadow: rgba(0, 0, 0, 0.45);
+
+  --color-critical: #f87171;
+  --color-high: #f0b493;
+  --color-warning: #f59e0b;
+  --color-warning-ink: #20221f;
+  --color-success: #c0f75b;
+  --color-success-badge: #34d399;
+  --color-badge-ink: #14171b;
+
+  --color-series-1: #f87171;
+  --color-series-2: #f59e0b;
+  --color-series-3: #ae99e7;
+  --color-chart-primary: #ae99e7;
+  --color-chart-alert: #f87171;
+  --color-chart-positive: #c0f75b;
+
+  --color-heat-0: #2b2e29;
+  --color-heat-1: #322944;
+  --color-heat-2: #463566;
+  --color-heat-3: #594082;
+  --color-heat-4: #7755ab;
+  --color-heat-5: #8b68c0;
+  --color-heat-6: #ae99e7;
+  --color-heat-ink-light: #20221f;
+  --color-heat-ink-dark: #f5f3eb;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--plane); color: var(--ink);
+::selection { background: var(--color-primary-soft); color: var(--color-on-secondary); }
+body { margin: 0; background: var(--color-background); color: var(--color-text-primary);
   font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 60px; }
 header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
 h1 { font-size: 22px; margin: 0; }
-.sub { color: var(--ink2); font-size: 13px; }
-#themeBtn { margin-left: auto; border: 1px solid var(--border); background: var(--surface);
-  color: var(--ink2); border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.sub { color: var(--color-text-secondary); font-size: 13px; }
+#themeBtn { margin-left: auto; border: 1px solid var(--color-border); background: var(--color-surface);
+  color: var(--color-text-secondary); border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+#themeBtn:hover { background: var(--color-secondary); color: var(--color-on-secondary); border-color: var(--color-border-strong); }
+#themeBtn:active { background: var(--color-secondary-hover); color: var(--color-on-secondary); }
+#themeBtn:focus-visible, summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 h2 { font-size: 15px; margin: 26px 0 10px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
-.summary { font-size: 14.5px; color: var(--ink); }
-.summary b { color: var(--ink); }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 16px 18px; }
+.summary { font-size: 14.5px; color: var(--color-text-primary); }
+.summary b { color: var(--color-text-primary); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
-.tile-label { color: var(--ink2); font-size: 12.5px; }
+.tile { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px; }
+.tile-label { color: var(--color-text-secondary); font-size: 12.5px; }
 .tile-value { font-size: 30px; font-weight: 600; margin: 2px 0; }
 .tile-delta { font-size: 12.5px; font-weight: 600; }
-.tile-delta.good { color: var(--good); } .tile-delta.bad { color: var(--bad); }
-.tile-status { margin-top: 7px; font-size: 11.5px; color: var(--ink2); border-top: 1px solid var(--grid);
+.tile-delta.good { color: var(--color-success); } .tile-delta.bad { color: var(--color-critical); }
+.tile-status { margin-top: 7px; font-size: 11.5px; color: var(--color-text-secondary); border-top: 1px solid var(--color-grid);
   padding-top: 6px; }
 .tile-status .st-ic { display: inline-flex; align-items: center; justify-content: center;
-  width: 14px; height: 14px; border-radius: 50%; color: #fff; font-size: 9px; font-weight: 700;
+  width: 14px; height: 14px; border-radius: 50%; color: var(--color-badge-ink); font-size: 9px; font-weight: 700;
   vertical-align: 1px; margin-right: 2px; }
-.st-good .st-ic { background: #0ca30c; } .st-warn .st-ic { background: #fab219; color: #0b0b0b; }
-.st-bad .st-ic { background: #d03b3b; }
+.st-good .st-ic { background: var(--color-success-badge); } .st-warn .st-ic { background: var(--color-warning); color: var(--color-warning-ink); }
+.st-bad .st-ic { background: var(--color-critical); }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
 .chart-card h3, .card h3 { font-size: 13.5px; margin: 0 0 2px; }
-.chart-card .note, .card .note { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.chart-card .note, .card .note { color: var(--color-text-muted); font-size: 12px; margin: 0 0 10px; }
 .chart-box { position: relative; height: 240px; }
 /* heatmap */
 .heat { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 3px; }
 .heat .cell { aspect-ratio: 1.6; border-radius: 6px; display: flex; align-items: center;
   justify-content: center; font-weight: 600; font-size: 14px; position: relative; cursor: default; }
 .heat .axis { display: flex; align-items: center; justify-content: center;
-  color: var(--muted); font-size: 11px; font-weight: 500; }
-.heat-foot { color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; margin-top: 6px; }
-#heatTip { position: fixed; z-index: 10; background: var(--surface); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12px; max-width: 300px; box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  color: var(--color-text-muted); font-size: 11px; font-weight: 500; }
+.heat-foot { color: var(--color-text-muted); font-size: 11px; display: flex; justify-content: space-between; margin-top: 6px; }
+#heatTip { position: fixed; z-index: 10; background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; max-width: 300px; box-shadow: 0 4px 14px var(--color-shadow);
   pointer-events: none; display: none; }
-#heatTip b { display: block; margin-bottom: 2px; }
+#heatTip b { display: block; margin-bottom: 2px; color: var(--color-primary); }
 table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
-th { text-align: left; color: var(--ink2); font-weight: 600; border-bottom: 1px solid var(--grid); padding: 6px 8px; }
-td { border-bottom: 1px solid var(--grid); padding: 5px 8px; font-variant-numeric: tabular-nums; }
+th { text-align: left; color: var(--color-text-secondary); font-weight: 600; border-bottom: 1px solid var(--color-grid); padding: 6px 8px; }
+td { border-bottom: 1px solid var(--color-grid); padding: 5px 8px; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--color-surface-hover); }
+.score { font-weight: 600; }
+.s15, .s16, .s17, .s18, .s19, .s20, .s21, .s22, .s23, .s24, .s25 { color: var(--color-critical); }
+.s8, .s9, .s10, .s11, .s12, .s13, .s14 { color: var(--color-high); }
+.s1, .s2, .s3, .s4, .s5, .s6, .s7 { color: var(--color-success); }
 details.tbl { margin-top: 8px; }
-details.tbl summary, details.reg summary { color: var(--ink2); font-size: 12.5px; cursor: pointer; }
+details.tbl summary, details.reg summary { color: var(--color-text-secondary); font-size: 12.5px; cursor: pointer; }
+details.tbl summary:hover, details.reg summary:hover { color: var(--color-primary); }
 details.reg { margin-top: 14px; }
 details.reg .card-inner { overflow-x: auto; margin-top: 10px; }
-footer { color: var(--muted); font-size: 12px; margin-top: 30px; }
+footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
 </style>
 </head>
 <body>
@@ -340,12 +482,15 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ren
 function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
 
 /* ---------- heatmap ---------- */
-const heatRampLight = ['#cde2fb','#9ec5f4','#6da7ec','#3987e5','#256abf','#184f95'];
-const heatRampDark  = ['#184f95','#1c5cab','#256abf','#2a78d6','#3987e5','#5598e7'];
 const tip = document.getElementById('heatTip');
 function renderHeat() {
   const dark = getComputedStyle(root).colorScheme.includes('dark');
-  const ramp = dark ? heatRampDark : heatRampLight;
+  const ramp = [
+    cssVar('--color-heat-1'), cssVar('--color-heat-2'), cssVar('--color-heat-3'),
+    cssVar('--color-heat-4'), cssVar('--color-heat-5'), cssVar('--color-heat-6')
+  ];
+  const inkLight = cssVar('--color-heat-ink-light');
+  const inkDark = cssVar('--color-heat-ink-dark');
   const el = document.getElementById('heat');
   el.replaceChildren();
   const maxc = Math.max(...DATA.heat.flat());
@@ -357,11 +502,11 @@ function renderHeat() {
       const c = DATA.heat[im][li];
       const cell = document.createElement('div');
       cell.className = 'cell';
-      if (c === 0) { cell.style.background = cssVar('--heat0'); cell.style.color = cssVar('--muted'); }
+      if (c === 0) { cell.style.background = cssVar('--color-heat-0'); cell.style.color = cssVar('--color-text-muted'); }
       else {
         const idx = Math.min(ramp.length - 1, Math.round((c / maxc) * (ramp.length - 1)));
         cell.style.background = ramp[idx];
-        cell.style.color = dark ? '#ffffff' : (idx >= 3 ? '#ffffff' : '#0b0b0b');
+        cell.style.color = dark ? (idx >= 5 ? inkLight : inkDark) : (idx >= 3 ? inkDark : inkLight);
       }
       cell.textContent = c;
       const items = DATA.heatItems[im][li];
@@ -394,26 +539,26 @@ function baseOpts(yTitle, pct, barLegend) {
     responsive: true, maintainAspectRatio: false, animation: false,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: { labels: { color: cssVar('--ink2'),
+      legend: { labels: { color: cssVar('--color-text-secondary'),
         boxWidth: barLegend ? 12 : 18, boxHeight: barLegend ? 12 : 3, font: { size: 12 } } },
-      tooltip: { backgroundColor: cssVar('--surface'), titleColor: cssVar('--ink'),
-        bodyColor: cssVar('--ink'), borderColor: cssVar('--grid'), borderWidth: 1,
+      tooltip: { backgroundColor: cssVar('--color-surface'), titleColor: cssVar('--color-text-primary'),
+        bodyColor: cssVar('--color-text-primary'), borderColor: cssVar('--color-grid'), borderWidth: 1,
         boxWidth: 10, boxHeight: 2, usePointStyle: false }
     },
     scales: {
-      x: { grid: { display: false }, ticks: { color: cssVar('--muted'), font: { size: 11 } },
-           border: { color: cssVar('--grid') } },
-      y: { grid: { color: cssVar('--grid'), lineWidth: 1 }, border: { display: false },
-           ticks: { color: cssVar('--muted'), font: { size: 11 },
+      x: { grid: { display: false }, ticks: { color: cssVar('--color-text-muted'), font: { size: 11 } },
+           border: { color: cssVar('--color-grid') } },
+      y: { grid: { color: cssVar('--color-grid'), lineWidth: 1 }, border: { display: false },
+           ticks: { color: cssVar('--color-text-muted'), font: { size: 11 },
                     callback: v => pct ? v + '%' : v },
-           title: yTitle ? { display: true, text: yTitle, color: cssVar('--muted'), font: { size: 11 } } : undefined,
+           title: yTitle ? { display: true, text: yTitle, color: cssVar('--color-text-muted'), font: { size: 11 } } : undefined,
            beginAtZero: true, max: pct ? 100 : undefined }
     }
   };
 }
 function line(ds, color) {
   return { ...ds, borderColor: color, backgroundColor: color, borderWidth: 2,
-    pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: cssVar('--surface'),
+    pointRadius: 0, pointHoverRadius: 5, pointHoverBorderColor: cssVar('--color-surface'),
     pointHoverBorderWidth: 2, tension: 0.25, spanGaps: true };
 }
 const targetLine = {
@@ -425,14 +570,14 @@ const targetLine = {
     const scale = horiz ? scales.x : scales.y;
     const pos = scale.getPixelForValue(opts.value);
     ctx.save();
-    ctx.strokeStyle = cssVar('--muted'); ctx.lineWidth = 1;
+    ctx.strokeStyle = cssVar('--color-text-muted'); ctx.lineWidth = 1;
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     if (horiz) { ctx.moveTo(pos, chartArea.top); ctx.lineTo(pos, chartArea.bottom); }
     else { ctx.moveTo(chartArea.left, pos); ctx.lineTo(chartArea.right, pos); }
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = cssVar('--muted');
+    ctx.fillStyle = cssVar('--color-text-muted');
     ctx.font = '10px system-ui, sans-serif';
     if (horiz) { ctx.textAlign = 'left'; ctx.fillText(opts.label, pos + 4, chartArea.top + 10); }
     else { ctx.textAlign = 'right'; ctx.fillText(opts.label, chartArea.right, pos - 4); }
@@ -443,7 +588,7 @@ Chart.register(targetLine);
 
 function renderCharts() {
   charts.forEach(c => c.destroy()); charts = [];
-  const C = [cssVar('--s1'), cssVar('--s2'), cssVar('--s3')];
+  const C = [cssVar('--color-series-1'), cssVar('--color-series-2'), cssVar('--color-series-3')];
   const SEV = ['Critical', 'High', 'Medium'];
 
   charts.push(new Chart(slaChart, { type: 'line',
@@ -461,7 +606,7 @@ function renderCharts() {
   charts.push(new Chart(agingChart, { type: 'bar',
     data: { labels: DATA.aging.buckets,
       datasets: SEV.map((s, i) => ({ label: s, data: DATA.aging.data[s], backgroundColor: C[i],
-        maxBarThickness: 24, borderColor: cssVar('--surface'), borderWidth: 1,
+        maxBarThickness: 24, borderColor: cssVar('--color-surface'), borderWidth: 1,
         borderRadius: 3, stack: 'a' })) },
     options: { ...agingBase,
       scales: { ...agingBase.scales,
@@ -470,23 +615,23 @@ function renderCharts() {
 
   charts.push(new Chart(phishChart, { type: 'line',
     data: { labels: DATA.phishing.labels,
-      datasets: [ line({ label: 'Click rate', data: DATA.phishing.click }, C[1]),
-                  line({ label: 'Report rate', data: DATA.phishing.report }, C[0]) ] },
+      datasets: [ line({ label: 'Click rate', data: DATA.phishing.click }, cssVar('--color-chart-alert')),
+                  line({ label: 'Report rate', data: DATA.phishing.report }, cssVar('--color-chart-positive')) ] },
     options: { ...baseOpts('%', false), plugins: { ...baseOpts('%', false).plugins,
       targetLine: { value: DATA.targets.click, label: 'click target < ' + DATA.targets.click + '%' } } } }));
 
   charts.push(new Chart(patchChart, { type: 'bar',
     data: { labels: DATA.patch.labels,
-      datasets: [{ label: 'Median days', data: DATA.patch.values, backgroundColor: C[0],
+      datasets: [{ label: 'Median days', data: DATA.patch.values, backgroundColor: cssVar('--color-chart-primary'),
         maxBarThickness: 20, borderRadius: { topRight: 4, bottomRight: 4 }, borderSkipped: 'start' }] },
     options: { ...baseOpts(null, false), indexAxis: 'y',
       plugins: { ...baseOpts(null, false).plugins, legend: { display: false },
         targetLine: { value: DATA.targets.patch, label: 'target ' + DATA.targets.patch + 'd', axis: 'x' } },
-      scales: { x: { grid: { color: cssVar('--grid') }, border: { display: false },
-                     ticks: { color: cssVar('--muted'), font: { size: 11 } }, beginAtZero: true,
-                     title: { display: true, text: 'days', color: cssVar('--muted'), font: { size: 11 } } },
-                y: { grid: { display: false }, border: { color: cssVar('--grid') },
-                     ticks: { color: cssVar('--ink2'), font: { size: 12 } } } } } }));
+      scales: { x: { grid: { color: cssVar('--color-grid') }, border: { display: false },
+                     ticks: { color: cssVar('--color-text-muted'), font: { size: 11 } }, beginAtZero: true,
+                     title: { display: true, text: 'days', color: cssVar('--color-text-muted'), font: { size: 11 } } },
+                y: { grid: { display: false }, border: { color: cssVar('--color-grid') },
+                     ticks: { color: cssVar('--color-text-secondary'), font: { size: 12 } } } } } }));
 }
 function renderAll() { renderHeat(); renderCharts(); }
 renderAll();
