@@ -23,9 +23,13 @@ jobs:
         run: python build_dashboard.py
       - name: Build landing page
         run: python build_landing.py
+      - name: Build documentation
+        run: python build_docs.py
       - name: Sanity-check output
         run: |
           test -s dist/dashboard.html
           grep -q "Security Risk &amp; KPI Dashboard" dist/dashboard.html
           test -s dist/index.html
           grep -q "RiskOps – Cybersecurity Risk Intelligence" dist/index.html
+          test -s dist/docs.html
+          grep -q "Documentation &amp; Knowledge Center" dist/docs.html

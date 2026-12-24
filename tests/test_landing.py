@@ -25,7 +25,7 @@ def test_landing_page_build_and_links():
         assert "RiskOps – Cybersecurity Risk Intelligence" in html
         assert "Identify risks. Quantify threats. Strengthen security." in html
         assert 'href="./dashboard.html"' in html
-        assert 'href="#documentation"' in html
+        assert 'href="./docs.html"' in html
         assert "ISO/IEC 27001" in html
         assert "NIST Cybersecurity Framework" in html
         assert "COBIT" in html
