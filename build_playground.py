@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from playground_scenarios import get_playground_payload
+from site_nav import render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -324,12 +325,7 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
       <span>RiskOps</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
-      <a href="./index.html">Home</a>
-      <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
-      <a href="./architecture.html">Architecture</a>
-      <a href="./playground.html" class="current" aria-current="page">Playground</a>
+      __NAV_LINKS__
     </nav>
     <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
   </div>
@@ -685,7 +681,11 @@ renderHub();
 
 def build():
     payload = get_playground_payload()
-    html = HTML_TEMPLATE.replace("__PAYLOAD_JSON__", json.dumps(payload))
+    html = (
+        HTML_TEMPLATE
+        .replace("__NAV_LINKS__", render_nav_links("./playground.html"))
+        .replace("__PAYLOAD_JSON__", json.dumps(payload))
+    )
     (DIST / "playground.html").write_text(html)
     (DOCS / "playground.html").write_text(html)
     print(f"dist/playground.html written ({len(html) // 1024} KB)")
