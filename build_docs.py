@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from docs_content import REPO_URL, get_doc_groups
+from site_nav import render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -542,12 +543,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
       <span>RiskOps Docs</span>
     </a>
     <nav class="top-links" aria-label="Site navigation">
-      <a href="./index.html">Home</a>
-      <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html" class="current" aria-current="page">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
-      <a href="./architecture.html">Architecture</a>
-      <a href="./playground.html">Playground</a>
+      __NAV_LINKS__
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <button id="themeBtn" class="top-btn" type="button" aria-label="Toggle color theme">Toggle theme</button>
@@ -803,6 +799,7 @@ def build():
     groups = get_doc_groups()
     html = (
         HTML_TEMPLATE
+        .replace("__NAV_LINKS__", render_nav_links("./docs.html"))
         .replace("__GROUPS_JSON__", json.dumps(groups))
         .replace("__REPO_URL__", REPO_URL)
     )

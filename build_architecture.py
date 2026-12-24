@@ -7,6 +7,8 @@ stays strictly aligned with the actual codebase.
 """
 from pathlib import Path
 
+from site_nav import render_nav_links
+
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
 DOCS = ROOT / "docs"
@@ -313,12 +315,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
       <span>RiskOps</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
-      <a href="./index.html">Home</a>
-      <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
-      <a href="./architecture.html" class="current" aria-current="page">Architecture</a>
-      <a href="./playground.html">Playground</a>
+      __NAV_LINKS__
     </nav>
     <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
   </div>
@@ -663,7 +660,11 @@ def build():
         f"<tr><td><code>{rel}</code></td><td>{desc}</td></tr>"
         for rel, desc in paths
     )
-    html = HTML_TEMPLATE.replace("__PATH_ROWS__", rows_html)
+    html = (
+        HTML_TEMPLATE
+        .replace("__NAV_LINKS__", render_nav_links("./architecture.html"))
+        .replace("__PATH_ROWS__", rows_html)
+    )
     (DIST / "architecture.html").write_text(html)
     (DOCS / "architecture.html").write_text(html)
     print(f"dist/architecture.html written ({len(html) // 1024} KB)")

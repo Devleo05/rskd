@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from kpis import AGE_BUCKETS, SLA_DAYS, TARGETS, risk_band
+from site_nav import render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -409,12 +410,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
       <span>RiskOps</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
-      <a href="./index.html">Home</a>
-      <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html" class="current" aria-current="page">Methodology</a>
-      <a href="./architecture.html">Architecture</a>
-      <a href="./playground.html">Playground</a>
+      __NAV_LINKS__
     </nav>
     <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
   </div>
@@ -755,6 +751,7 @@ def build():
     c = model["counts"]
     html = (
         HTML_TEMPLATE
+        .replace("__NAV_LINKS__", render_nav_links("./methodology.html"))
         .replace("__MODEL_JSON__", json.dumps(model))
         .replace("__LOW_COUNT__", str(c["Low"]))
         .replace("__MED_COUNT__", str(c["Medium"]))
