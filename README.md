@@ -5,9 +5,8 @@ turns raw security data (findings, phishing campaigns, patching records) into an
 executive-ready reporting view. Built to demonstrate how a security team can run a
 metrics and reporting framework without buying a GRC platform.
 
-![build](https://github.com/fsn4k3/risk-kpi-dashboard/actions/workflows/ci.yml/badge.svg)
 
-**[→ Live demo](https://fsn4k3.github.io/risk-kpi-dashboard/)**
+
 
 ![Dashboard, light mode](docs/screenshot-light.png)
 
@@ -86,7 +85,3 @@ pytest tests/ -q
 - DORA / NIS2 reporting mapping (incident reporting timelines, ICT risk KPIs)
 - Import adapters for real scanner/ticket exports (Nessus, Jira CSV)
 - Per-owner remediation scorecards
-
-## License
-
-MIT. Demo data is synthetic.

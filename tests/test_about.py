@@ -5,11 +5,6 @@ import build_about
 import site_nav
 
 
-def test_license_read_from_repo():
-    lic = build_about.read_license_summary()
-    assert "MIT License" in lic
-
-
 def test_shared_nav_includes_all_pages():
     hrefs = [href for _label, href in site_nav.NAV_ITEMS]
     for expected in (
@@ -36,8 +31,7 @@ def test_about_page_build_and_sections():
         assert "Planned Enhancements" in html
         assert "Technology Stack" in html
         assert "Development Journey" in html
-        assert "Open-Source Information" in html
-        assert "MIT License" in html
+        assert "Repository &amp; Contributions" in html
         assert "https://github.com/Devleo05/cyber-risk-analysis" in html
         assert "https://github.com/Devleo05/cyber-risk-analysis/issues" in html
         assert "Maintainer &amp; Developer Information" in html

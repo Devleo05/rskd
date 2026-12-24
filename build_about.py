@@ -23,22 +23,13 @@ DEVELOPER_PROFILE = {
 }
 
 
-def read_license_summary() -> str:
-    """Inspect the root LICENSE file so license information is never invented."""
-    lic_path = ROOT / "LICENSE"
-    if not lic_path.exists():
-        return "No LICENSE file found in repository."
-    first_line = lic_path.read_text().splitlines()[0].strip()
-    return first_line or "See LICENSE file in repository."
-
-
 HTML_TEMPLATE = r"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About – RiskOps Cybersecurity Risk Intelligence</title>
-<meta name="description" content="About RiskOps: project motivation, objectives, implemented capabilities, technology stack, development stages, open-source license, and maintainer information.">
+<meta name="description" content="About RiskOps: project motivation, objectives, implemented capabilities, technology stack, development stages, and maintainer information.">
 <style>
 :root {
   color-scheme: light;
@@ -369,14 +360,12 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 
   <!-- 6. Open-Source Information -->
   <section id="open-source">
-    <h2>6. Open-Source Information</h2>
+    <h2>6. Repository &amp; Contributions</h2>
     <div class="card">
-      <p><strong>License:</strong> __LICENSE_NAME__ (see <code>LICENSE</code> in the repository root).</p>
-      <p><strong>Contributions:</strong> Contributions are welcome via dedicated feature branches (`feature/&lt;name&gt;`) targeting <code>main</code>. Please ensure all automated tests pass (`python -m pytest tests/ -q`) and preserve existing KPI calculations before opening a pull request.</p>
+      <p><strong>Contributions:</strong> Contributions are welcome via dedicated feature branches (<code>feature/&lt;name&gt;</code>) targeting <code>main</code>. Please ensure all automated tests pass (<code>python -m pytest tests/ -q</code>) and preserve existing KPI calculations before opening a pull request.</p>
       <div class="btn-row">
         <a class="btn btn-primary" href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository →</a>
         <a class="btn" href="__ISSUES_URL__" target="_blank" rel="noopener noreferrer">Report an Issue</a>
-        <a class="btn" href="__REPO_URL__/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">View LICENSE</a>
       </div>
     </div>
   </section>
@@ -398,7 +387,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 
 <footer>
   <div class="wrap footer-row">
-    <span>RiskOps · __LICENSE_NAME__ · Built with Python, pandas &amp; Chart.js</span>
+    <span>RiskOps · Built with Python, pandas &amp; Chart.js</span>
     <div>
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
@@ -421,12 +410,10 @@ document.getElementById('themeBtn').addEventListener('click', () => {
 
 
 def build():
-    lic = read_license_summary()
     dev = DEVELOPER_PROFILE
     html = (
         HTML_TEMPLATE
         .replace("__NAV_LINKS__", render_nav_links("./about.html"))
-        .replace("__LICENSE_NAME__", lic)
         .replace("__REPO_URL__", REPO_URL)
         .replace("__ISSUES_URL__", ISSUES_URL)
         .replace("__DEV_INITIAL__", (dev["name"][:1] or "D").upper())
