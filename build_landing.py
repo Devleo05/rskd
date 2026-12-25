@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Render the rskd cybersecurity product landing page (dist/index.html and docs/index.html).
+"""Render the visual-first rskd Home page (dist/index.html and docs/index.html).
 
-Reads live summary metrics and the 5x5 residual risk heatmap from data/*.csv and kpis.py
-so the product preview reflects real repository data rather than hardcoded values.
+Reads live headline KPIs and the 5x5 residual risk heatmap from data/*.csv and kpis.py,
+and replaces text-heavy blocks with crisp inline SVG micro-graphics and scannable subsections.
 """
 from datetime import date
 from pathlib import Path
@@ -10,7 +10,7 @@ import shutil
 
 import pandas as pd
 
-from kpis import SLA_DAYS, TARGETS, tile_status
+from kpis import TARGETS, tile_status
 from site_icons import icon
 from site_nav import (
     ISSUES_URL,
@@ -29,15 +29,9 @@ DOCS.mkdir(exist_ok=True)
 
 TODAY = date(2026, 11, 8)
 
-# Configurable maintainer profile — customize directly here.
 DEVELOPER_PROFILE = {
     "name": "Devleo05",
-    "role": "Repository Maintainer (configurable in build_landing.py)",
     "github_url": "https://github.com/Devleo05",
-    "bio": (
-        "Customize DEVELOPER_PROFILE in build_landing.py to add your own "
-        "background, focus areas, and contact links."
-    ),
 }
 
 
@@ -94,10 +88,7 @@ def render_mini_heatmap(heat):
         cells.append(f'<div class="m-axis" aria-hidden="true">{im + 1}</div>')
         for li in range(5):
             c = heat[im][li]
-            if c == 0:
-                lvl = 0
-            else:
-                lvl = min(6, max(1, round((c / maxc) * 6)))
+            lvl = 0 if c == 0 else min(6, max(1, round((c / maxc) * 6)))
             cells.append(
                 f'<div class="m-cell lvl-{lvl}" title="Likelihood {li + 1} × Impact {im + 1}: {c} risks">{c}</div>'
             )
@@ -116,19 +107,17 @@ def render_preview_tiles(m):
         ("Patch Latency", f"{m['plat_now']}d", tile_status("patch_latency", m["plat_now"]), TARGETS["patch_latency"]["label"]),
     ]
     status_label = {"good": "On target", "warn": "Attention", "bad": "Off target"}
-    html = []
-    for label, val, st, tgt in items:
-        html.append(
-            f'<div class="p-tile">'
-            f'<span class="p-label">{label}</span>'
-            f'<strong class="p-val">{val}</strong>'
-            f'<span class="p-meta st-{st}">{status_label[st]} · {tgt}</span>'
-            f'</div>'
-        )
-    return "".join(html)
+    return "".join(
+        f'<div class="p-tile">'
+        f'<span class="p-label">{label}</span>'
+        f'<strong class="p-val">{val}</strong>'
+        f'<span class="p-meta st-{st}">{status_label[st]} · {tgt}</span>'
+        f'</div>'
+        for label, val, st, tgt in items
+    )
 
 
-HTML_TEMPLATE = """<!doctype html>
+HTML_TEMPLATE = r"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -140,14 +129,12 @@ __PRE_PAINT__
 <style>
 :root {
   color-scheme: light;
-  /* Hackademy core surfaces & neutrals */
   --color-background: #f5f3eb;
   --color-surface: #fffef8;
   --color-surface-elevated: #e9e6da;
   --color-surface-hover: #ece9df;
   --color-accent-tint: #eae5f3;
 
-  /* Hackademy brand accents */
   --color-primary: #7755ab;
   --color-primary-soft: #ae99e7;
   --color-primary-hover: #594082;
@@ -156,28 +143,19 @@ __PRE_PAINT__
   --color-coral: #f0b493;
   --color-on-secondary: #20221f;
 
-  /* Typography */
   --color-text-primary: #20221f;
   --color-text-secondary: #474b40;
   --color-text-muted: #62675a;
 
-  /* Borders, grids & shadows */
   --color-border: #d5d3c8;
   --color-border-strong: #20221f;
   --color-grid: #c4c9b7;
-  --color-grid-subtle: rgba(32, 34, 31, 0.055);
-  --color-shadow: rgba(32, 34, 31, 0.14);
 
-  /* Semantic risk & status indicators */
   --color-critical: #913c23;
   --color-high: #92623c;
   --color-warning: #f59e0b;
-  --color-warning-ink: #20221f;
   --color-success: #4f6d2c;
-  --color-success-badge: #527633;
-  --color-badge-ink: #fffef8;
 
-  /* Heatmap ramp */
   --color-heat-0: #e9e6da;
   --color-heat-1: #eae5f3;
   --color-heat-2: #d6c8f0;
@@ -191,9 +169,9 @@ __PRE_PAINT__
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-background: #14171b;
-    --color-surface: #20221f;
-    --color-surface-elevated: #2b2e29;
+    --color-background: #0d0f12;
+    --color-surface: #1b1d1a;
+    --color-surface-elevated: #262924;
     --color-surface-hover: #3b393e;
     --color-accent-tint: rgba(174, 153, 231, 0.14);
 
@@ -207,21 +185,16 @@ __PRE_PAINT__
 
     --color-text-primary: #f5f3eb;
     --color-text-secondary: #d1d7c6;
-    --color-text-muted: #939b84;
+    --color-text-muted: #9ea690;
 
     --color-border: rgba(245, 243, 235, 0.12);
     --color-border-strong: #c0f75b;
     --color-grid: #343832;
-    --color-grid-subtle: rgba(174, 153, 231, 0.06);
-    --color-shadow: rgba(0, 0, 0, 0.45);
 
     --color-critical: #f87171;
     --color-high: #f0b493;
     --color-warning: #f59e0b;
-    --color-warning-ink: #20221f;
     --color-success: #c0f75b;
-    --color-success-badge: #34d399;
-    --color-badge-ink: #14171b;
 
     --color-heat-0: #2b2e29;
     --color-heat-1: #322944;
@@ -236,9 +209,9 @@ __PRE_PAINT__
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-background: #14171b;
-  --color-surface: #20221f;
-  --color-surface-elevated: #2b2e29;
+  --color-background: #0d0f12;
+  --color-surface: #1b1d1a;
+  --color-surface-elevated: #262924;
   --color-surface-hover: #3b393e;
   --color-accent-tint: rgba(174, 153, 231, 0.14);
 
@@ -252,21 +225,16 @@ __PRE_PAINT__
 
   --color-text-primary: #f5f3eb;
   --color-text-secondary: #d1d7c6;
-  --color-text-muted: #939b84;
+  --color-text-muted: #9ea690;
 
   --color-border: rgba(245, 243, 235, 0.12);
   --color-border-strong: #c0f75b;
   --color-grid: #343832;
-  --color-grid-subtle: rgba(174, 153, 231, 0.06);
-  --color-shadow: rgba(0, 0, 0, 0.45);
 
   --color-critical: #f87171;
   --color-high: #f0b493;
   --color-warning: #f59e0b;
-  --color-warning-ink: #20221f;
   --color-success: #c0f75b;
-  --color-success-badge: #34d399;
-  --color-badge-ink: #14171b;
 
   --color-heat-0: #2b2e29;
   --color-heat-1: #322944;
@@ -280,248 +248,75 @@ __PRE_PAINT__
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
 ::selection { background: var(--color-primary-soft); color: var(--color-on-secondary); }
 body {
   margin: 0;
   background: var(--color-background);
   color: var(--color-text-primary);
-  font: 15px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 14.5px/1.6 var(--font-sans);
 }
 a { color: inherit; }
-a:focus-visible, button:focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
-}
-
+a:focus-visible, button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-
-/* Navigation */
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--color-background);
-  border-bottom: 1px solid var(--color-border);
-}
-.nav-inner {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 16px;
-  text-decoration: none;
-  letter-spacing: -0.02em;
-}
-.brand-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
-  border: 1px solid var(--color-border-strong);
-  font-size: 13px;
-  font-weight: 800;
-}
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-left: auto;
-  flex-wrap: wrap;
-}
-.nav-links a {
-  text-decoration: none;
-  color: var(--color-text-secondary);
-  font-size: 13.5px;
-  font-weight: 500;
-}
-.nav-links a:hover, .nav-links a.current { color: var(--color-primary); font-weight: 600; }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
-#themeBtn {
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  border-radius: 8px;
-  padding: 6px 12px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 13px;
-}
-#themeBtn:hover {
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
-  border-color: var(--color-border-strong);
-}
 
 /* Buttons */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--color-border);
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 16px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+  text-decoration: none; border: 1px solid var(--color-border); cursor: pointer;
 }
-.btn-primary {
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
-  border-color: var(--color-border-strong);
-}
+.btn-primary { background: var(--color-secondary); color: var(--color-on-secondary); border-color: var(--color-border-strong); }
 .btn-primary:hover { background: var(--color-secondary-hover); }
-.btn-secondary {
-  background: var(--color-surface);
-  color: var(--color-text-primary);
-  border-color: var(--color-border);
-}
-.btn-secondary:hover {
-  background: var(--color-accent-tint);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn-secondary { background: var(--color-surface); color: var(--color-text-primary); }
+.btn-secondary:hover { background: var(--color-accent-tint); border-color: var(--color-primary); color: var(--color-primary); }
 
-/* Hero */
-.hero {
-  padding: 56px 0 48px;
-  border-bottom: 1px solid var(--color-border);
-  background-image:
-    linear-gradient(var(--color-grid-subtle) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-grid-subtle) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 36px;
-  align-items: center;
-}
+/* 1. Hero */
+.hero { padding: 44px 0 40px; border-bottom: 1px solid var(--color-border); }
+.hero-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 32px; align-items: center; }
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-accent-tint);
-  color: var(--color-primary);
-  border: 1px solid var(--color-border);
-  font-size: 12px;
-  font-weight: 600;
-  margin-bottom: 14px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: var(--color-accent-tint); color: var(--color-primary); border: 1px solid var(--color-border);
+  font-size: 12px; font-weight: 600; margin-bottom: 12px;
 }
-.hero h1 {
-  font-size: clamp(28px, 3.6vw, 42px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  margin: 0 0 10px;
+.hero h1 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.14; margin: 0 0 8px; }
+.tagline { font-size: 16px; font-weight: 600; color: var(--color-primary); margin: 0 0 12px; }
+.hero-desc { color: var(--color-text-secondary); font-size: 14.5px; max-width: 480px; margin: 0 0 20px; }
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.stat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.stat-chip {
+  padding: 4px 10px; border-radius: 8px; background: var(--color-surface);
+  border: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-muted);
 }
-.tagline {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--color-primary);
-  margin: 0 0 14px;
-}
-.hero-desc {
-  color: var(--color-text-secondary);
-  font-size: 15px;
-  max-width: 540px;
-  margin: 0 0 22px;
-}
-.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  font-size: 12.5px;
-  color: var(--color-text-muted);
-}
-.hero-stats strong { color: var(--color-text-primary); }
+.stat-chip strong { color: var(--color-text-primary); font-family: var(--font-mono); }
 
-/* Product Preview Card */
-.preview-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px var(--color-shadow);
-  overflow: hidden;
-}
+/* Hero Preview Card */
+.preview-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; overflow: hidden; }
 .preview-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  background: var(--color-surface-elevated);
-  border-bottom: 1px solid var(--color-border);
-  font-size: 12px;
-  color: var(--color-text-secondary);
-  font-weight: 600;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; background: var(--color-surface-elevated);
+  border-bottom: 1px solid var(--color-border); font-size: 12px; color: var(--color-text-secondary); font-weight: 600;
 }
 .preview-dots { display: inline-flex; gap: 5px; }
-.preview-dots span {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--color-grid);
-}
+.preview-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-grid); }
 .preview-body { padding: 14px; }
-.p-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 12px;
-}
+.p-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
 .p-tile {
-  background: var(--color-background);
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  background: var(--color-background); border: 1px solid var(--color-border);
+  border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px;
 }
 .p-label { font-size: 11px; color: var(--color-text-muted); }
-.p-val { font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.p-val { font-size: 19px; line-height: 1.2; }
 .p-meta { font-size: 10.5px; font-weight: 600; }
 .p-meta.st-good { color: var(--color-success); }
 .p-meta.st-warn { color: var(--color-high); }
 .p-meta.st-bad { color: var(--color-critical); }
-
-.preview-heat-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin-bottom: 6px;
-}
-.preview-heat-head span { font-size: 12px; font-weight: 600; }
+.preview-heat-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; font-size: 12px; }
 .preview-heat-head small { font-size: 11px; color: var(--color-text-muted); }
-.m-heat {
-  display: grid;
-  grid-template-columns: 16px repeat(5, 1fr);
-  gap: 3px;
-}
-.m-axis {
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10px; color: var(--color-text-muted);
-}
+.m-heat { display: grid; grid-template-columns: 16px repeat(5, 1fr); gap: 3px; }
+.m-axis { display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--color-text-muted); }
 .m-cell {
-  aspect-ratio: 2.1;
-  border-radius: 4px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+  aspect-ratio: 2.1; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
 }
 .lvl-0 { background: var(--color-heat-0); color: var(--color-text-muted); }
 .lvl-1 { background: var(--color-heat-1); color: var(--color-heat-ink-light); }
@@ -530,9 +325,7 @@ a:focus-visible, button:focus-visible {
 .lvl-4 { background: var(--color-heat-4); color: var(--color-heat-ink-dark); }
 .lvl-5 { background: var(--color-heat-5); color: var(--color-heat-ink-dark); }
 .lvl-6 { background: var(--color-heat-6); color: var(--color-heat-ink-dark); }
-:root[data-theme="dark"] .lvl-1,
-:root[data-theme="dark"] .lvl-2,
-:root[data-theme="dark"] .lvl-3 { color: var(--color-heat-ink-dark); }
+:root[data-theme="dark"] .lvl-1, :root[data-theme="dark"] .lvl-2, :root[data-theme="dark"] .lvl-3 { color: var(--color-heat-ink-dark); }
 :root[data-theme="dark"] .lvl-6 { color: var(--color-heat-ink-light); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .lvl-1,
@@ -541,182 +334,82 @@ a:focus-visible, button:focus-visible {
   :root:not([data-theme="light"]) .lvl-6 { color: var(--color-heat-ink-light); }
 }
 .preview-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 9px 14px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-surface-elevated);
-  font-size: 12px;
-  color: var(--color-text-muted);
+  display: flex; justify-content: space-between; align-items: center; padding: 9px 14px;
+  border-top: 1px solid var(--color-border); background: var(--color-surface-elevated); font-size: 12px; color: var(--color-text-muted);
 }
-.preview-foot a {
-  color: var(--color-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
+.preview-foot a { color: var(--color-primary); font-weight: 600; text-decoration: none; }
 .preview-foot a:hover { text-decoration: underline; }
 
 /* Sections */
-section { padding: 48px 0; border-bottom: 1px solid var(--color-border); }
-.section-head { margin-bottom: 24px; max-width: 720px; }
-.section-head h2 {
-  font-size: 22px;
-  letter-spacing: -0.02em;
-  margin: 0 0 6px;
-}
-.section-head p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 14.5px;
-}
+section { padding: 36px 0; border-bottom: 1px solid var(--color-border); }
+.sec-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.sec-row h2 { font-size: 20px; margin: 0; }
+.sec-row span { font-size: 13px; color: var(--color-text-muted); }
 
-/* Grids & Cards */
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+/* 2. Visual Capabilities Bento */
+.bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.b-card {
+  background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.b-visual {
+  height: 58px; border-radius: 8px; background: var(--color-background);
+  border: 1px solid var(--color-border); display: flex; align-items: center; justify-content: center;
+  padding: 6px 10px; overflow: hidden;
+}
+.b-visual svg { width: 100%; height: 100%; display: block; }
+.b-card h3 { font-size: 14.5px; margin: 0; display: flex; align-items: center; gap: 7px; }
+.b-card p { margin: 0; font-size: 13px; color: var(--color-text-secondary); }
+
+/* 3. Pipeline Graphic */
+.pipe-card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 10px; padding: 18px; overflow-x: auto;
+}
+.pipe-card svg { width: 100%; min-width: 680px; height: auto; display: block; }
+
+/* 4. Standards & Stack Strip */
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 18px;
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 18px; }
+.card h3 { font-size: 14.5px; margin: 0 0 10px; display: flex; align-items: center; gap: 7px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.pill {
+  font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  background: var(--color-background); border: 1px solid var(--color-border); color: var(--color-text-primary);
 }
-.card h3 { font-size: 15px; margin: 0 0 6px; }
-.card p { margin: 0; color: var(--color-text-secondary); font-size: 13.5px; }
-
-.card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-}
-.badge-live {
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
-  border-color: var(--color-border-strong);
-}
-.badge-planned {
-  background: var(--color-surface-elevated);
-  color: var(--color-text-muted);
-}
-.badge-accent {
-  background: var(--color-accent-tint);
-  color: var(--color-primary);
+.pill-accent { background: var(--color-accent-tint); color: var(--color-primary); }
+.mini-note { margin: 0; font-size: 12.5px; color: var(--color-text-muted); }
+.cmd-chip {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 4px;
+  padding: 5px 10px; border-radius: 6px; background: var(--color-background);
+  border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary);
 }
 
-/* Planned strip */
-.planned-box {
-  margin-top: 18px;
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 16px 18px;
+/* 5. Explore Hub */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.hub-card {
+  display: flex; flex-direction: column; gap: 6px; text-decoration: none;
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 10px; padding: 16px 18px; transition: border-color 0.15s ease;
 }
-.planned-box h3 { font-size: 14px; margin: 0 0 6px; }
-.planned-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-/* Workflow steps */
-.step-num {
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: var(--color-accent-tint);
-  color: var(--color-primary);
-  font-size: 12.5px;
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-.step-meta {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* Note / Disclaimer */
-.disclaimer {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-left: 3px solid var(--color-primary);
-  background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  border-radius: 0 8px 8px 0;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
-
-/* Tech stack */
-.stack-tag {
-  font-size: 12px;
-  color: var(--color-primary);
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-/* Documentation / Coming Soon panel */
-.doc-panel {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 20px 22px;
-}
-.doc-panel p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: 13.5px; max-width: 640px; }
-.doc-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.hub-card:hover { border-color: var(--color-primary); }
+.hub-card h3 { font-size: 15px; margin: 0; display: flex; align-items: center; justify-content: space-between; color: var(--color-text-primary); }
+.hub-card p { margin: 0; font-size: 13px; color: var(--color-text-secondary); }
+.hub-link { font-size: 12.5px; font-weight: 600; color: var(--color-primary); margin-top: 4px; }
 
 /* Footer */
-footer {
-  padding: 32px 0 44px;
-  color: var(--color-text-muted);
-  font-size: 13px;
-}
-.footer-grid {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
-  flex-wrap: wrap;
-}
-.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+footer { padding: 26px 0 38px; color: var(--color-text-muted); font-size: 12.5px; }
+.footer-grid { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
 .footer-links a { text-decoration: none; color: var(--color-text-secondary); }
 .footer-links a:hover { color: var(--color-primary); }
 
-/* Responsive */
 @media (max-width: 960px) {
-  .hero-grid { grid-template-columns: 1fr; }
-  .grid-4 { grid-template-columns: repeat(2, 1fr); }
-  .grid-3 { grid-template-columns: repeat(2, 1fr); }
-  .grid-5 { grid-template-columns: repeat(2, 1fr); }
+  .hero-grid, .grid-2 { grid-template-columns: 1fr; }
+  .bento, .grid-3 { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 640px) {
-  .hero { padding: 36px 0 32px; }
-  section { padding: 36px 0; }
-  .grid-4, .grid-3, .grid-2, .grid-5 { grid-template-columns: 1fr; }
-  .nav-links { width: 100%; margin-left: 0; gap: 12px; }
+@media (max-width: 620px) {
+  .bento, .grid-3 { grid-template-columns: 1fr; }
 }
 __SHARED_THEME_CSS__
 </style>
@@ -726,7 +419,7 @@ __SHARED_THEME_CSS__
 __TOPBAR__
 
 <main id="top">
-  <!-- 1. Hero section -->
+  <!-- 1. Hero -->
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
@@ -734,299 +427,247 @@ __TOPBAR__
         <h1>rskd – Cybersecurity Risk Intelligence</h1>
         <p class="tagline">Identify risks. Quantify threats. Strengthen security.</p>
         <p class="hero-desc">
-          A transparent, file-based cyber risk register and security metrics platform that turns raw findings,
-          phishing campaigns, and patching records into an executive-ready reporting view — without heavy GRC
-          platform overhead.
+          Turn plain CSV security data into an interactive 5×5 risk register, rolling KPI dashboard,
+          and hands-on learning suite — zero backend required.
         </p>
         <div class="hero-cta">
           <a class="btn btn-primary" href="./dashboard.html">__IC_DASH__ Explore Dashboard __IC_ARROW__</a>
-          <a class="btn btn-secondary" href="./docs.html">__IC_BOOK__ Explore Documentation</a>
+          <a class="btn btn-secondary" href="./docs.html">__IC_BOOK__ Open Docs</a>
         </div>
-        <div class="hero-stats">
-          <span><strong>__N_RISKS__</strong> tracked risks</span>
-          <span><strong>__N_FINDINGS__</strong> security findings</span>
-          <span><strong>__N_CAMPAIGNS__</strong> phishing campaigns</span>
-          <span><strong>__HIGH_RISKS__</strong> high residual risks</span>
+        <div class="stat-chips">
+          <span class="stat-chip"><strong>__N_RISKS__</strong> risks</span>
+          <span class="stat-chip"><strong>__N_FINDINGS__</strong> findings</span>
+          <span class="stat-chip"><strong>__N_CAMPAIGNS__</strong> phishing runs</span>
+          <span class="stat-chip"><strong>__HIGH_RISKS__</strong> high residual</span>
         </div>
       </div>
 
       <aside class="preview-card" aria-label="Live dashboard preview">
         <div class="preview-bar">
           <span class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span>Security Risk &amp; KPI Dashboard · Live Data Preview</span>
+          <span>Live Data Preview · __TODAY__</span>
         </div>
         <div class="preview-body">
-          <div class="p-tiles">
-            __PREVIEW_TILES__
-          </div>
+          <div class="p-tiles">__PREVIEW_TILES__</div>
           <div class="preview-heat-head">
-            <span>Residual risk heatmap (5×5)</span>
+            <span><strong>Residual risk heatmap (5×5)</strong></span>
             <small>Likelihood × Impact</small>
           </div>
-          <div class="m-heat" role="img" aria-label="5 by 5 residual risk heatmap showing risk counts by likelihood and impact">
-            __MINI_HEATMAP__
-          </div>
+          <div class="m-heat" role="img" aria-label="5 by 5 residual risk heatmap">__MINI_HEATMAP__</div>
         </div>
         <div class="preview-foot">
-          <span>Computed from <code>data/*.csv</code> · __TODAY__</span>
-          <a href="./dashboard.html">Open full dashboard →</a>
+          <span>Computed from <code>data/*.csv</code></span>
+          <a href="./dashboard.html">Full dashboard →</a>
         </div>
       </aside>
     </div>
   </header>
 
-  <!-- 2. About the platform -->
-  <section id="about">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>About the platform</h2>
-        <p>
-          rskd helps security analysts, GRC teams, and cybersecurity learners run a disciplined risk
-          management and metrics program using plain CSV files and reproducible Python calculations.
-        </p>
-      </div>
-      <div class="grid-5">
-        <div class="card">
-          <h3>Risk identification</h3>
-          <p>Catalog organizational assets, threats, vulnerabilities, owners, and ISO 27001 Annex A control references in a structured register.</p>
-        </div>
-        <div class="card">
-          <h3>Risk quantification</h3>
-          <p>Score both inherent and residual exposure on a 5×5 likelihood × impact matrix banded into Low, Medium, and High tiers.</p>
-        </div>
-        <div class="card">
-          <h3>Risk monitoring</h3>
-          <p>Visualize residual risk concentrations on an interactive heatmap and surface the top risks requiring management decisions.</p>
-        </div>
-        <div class="card">
-          <h3>Remediation tracking</h3>
-          <p>Track open findings by age bucket and measure adherence to severity-based SLAs (Critical __SLA_CRIT__d, High __SLA_HIGH__d, Medium __SLA_MED__d).</p>
-        </div>
-        <div class="card">
-          <h3>Performance measurement</h3>
-          <p>Evaluate quarterly security trends across MTTR, phishing simulation outcomes, and patching speed against explicit program targets.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Key capabilities -->
+  <!-- 2. Visual Capabilities Bento -->
   <section id="capabilities">
     <div class="wrap">
-      <div class="section-head">
-        <h2>Key capabilities</h2>
-        <p>Every capability below is implemented and generated directly from the repository's CSV datasets and tested KPI rules.</p>
+      <div class="sec-row">
+        <h2>Core Capabilities</h2>
+        <span>Every visual below is computed live from repository CSVs</span>
       </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-top"><h3>__IC_SHIELD__ Risk Register</h3><span class="badge badge-live">Implemented</span></div>
-          <p>Full __N_RISKS__-risk register mapping assets, threats, treatments (Mitigate, Accept, Transfer), inherent vs. residual scores, owners, and ISO 27001 Annex A references.</p>
+      <div class="bento">
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <rect x="4" y="10" width="58" height="24" rx="5" fill="var(--color-accent-tint)" stroke="var(--color-primary)" stroke-width="1"/>
+              <text x="33" y="26" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--color-primary)">A.5.17</text>
+              <rect x="70" y="10" width="58" height="24" rx="5" fill="var(--color-accent-tint)" stroke="var(--color-primary)" stroke-width="1"/>
+              <text x="99" y="26" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--color-primary)">A.8.8</text>
+              <rect x="136" y="10" width="76" height="24" rx="5" fill="var(--color-surface-elevated)" stroke="var(--color-border)" stroke-width="1"/>
+              <text x="174" y="26" text-anchor="middle" font-size="10" font-family="var(--font-mono)" fill="var(--color-text-secondary)">60 risks</text>
+            </svg>
+          </div>
+          <h3>__IC_SHIELD__ Risk Register</h3>
+          <p>60 inherent &amp; residual risks mapped to ISO 27001 Annex A controls.</p>
         </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_HEAT__ Risk Heatmap</h3><span class="badge badge-live">Implemented</span></div>
-          <p>Interactive 5×5 residual risk matrix plotting likelihood against impact with hover tooltips listing the exact risks in every cell.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_TARGET__ Security KPIs</h3><span class="badge badge-live">Implemented</span></div>
-          <p>Auto-generated executive narrative and KPI tiles with quarter-over-quarter deltas and explicit On Target, Attention, and Off Target status indicators.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_CHECK__ SLA Monitoring</h3><span class="badge badge-live">Implemented</span></div>
-          <p>3-month rolling percentage of resolved findings closed within severity SLAs, plotted against the __SLA_TARGET__% program target line.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_CLOCK__ MTTR Tracking</h3><span class="badge badge-live">Implemented</span></div>
-          <p>3-month rolling mean time to remediate across Critical, High, and Medium severities, paired with open findings aging by severity.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_WRENCH__ Patch Latency</h3><span class="badge badge-live">Implemented</span></div>
-          <p>Median days from vendor patch release to deployment across Servers, Endpoints, Network devices, Cloud workloads, and Databases.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>__IC_MAIL__ Phishing Metrics</h3><span class="badge badge-live">Implemented</span></div>
-          <p>Monthly phishing simulation click rate vs. report rate trends across __N_CAMPAIGNS__ campaigns, tracked against the &lt; __PHISH_TARGET__% click target.</p>
-        </div>
-      </div>
 
-      <div class="planned-box">
-        <div class="card-top" style="margin-bottom:4px">
-          <h3>Planned platform enhancements (Roadmap)</h3>
-          <span class="badge badge-planned">Planned</span>
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <rect x="18" y="6" width="32" height="14" rx="3" fill="var(--color-heat-1)"/>
+              <rect x="54" y="6" width="32" height="14" rx="3" fill="var(--color-heat-3)"/>
+              <rect x="90" y="6" width="32" height="14" rx="3" fill="var(--color-heat-4)"/>
+              <rect x="126" y="6" width="32" height="14" rx="3" fill="var(--color-heat-5)"/>
+              <rect x="162" y="6" width="32" height="14" rx="3" fill="var(--color-heat-6)"/>
+              <rect x="18" y="24" width="32" height="14" rx="3" fill="var(--color-heat-0)"/>
+              <rect x="54" y="24" width="32" height="14" rx="3" fill="var(--color-heat-2)"/>
+              <rect x="90" y="24" width="32" height="14" rx="3" fill="var(--color-heat-3)"/>
+              <rect x="126" y="24" width="32" height="14" rx="3" fill="var(--color-heat-4)"/>
+              <rect x="162" y="24" width="32" height="14" rx="3" fill="var(--color-heat-5)"/>
+            </svg>
+          </div>
+          <h3>__IC_HEAT__ 5×5 Risk Heatmap</h3>
+          <p>Interactive likelihood × impact matrix with per-cell risk tooltips.</p>
         </div>
-        <p style="margin:0;color:var(--color-text-secondary);font-size:13.5px">
-          Future backend &amp; enterprise evolution items (not yet implemented):
-        </p>
-        <div class="planned-list">
-          <span class="badge badge-planned">REST API &amp; PostgreSQL</span>
-          <span class="badge badge-planned">Authentication &amp; RBAC</span>
-          <span class="badge badge-planned">Scanner / Ticket Import Adapters</span>
-          <span class="badge badge-planned">Docker Deployment</span>
+
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <line x1="10" y1="14" x2="210" y2="14" stroke="var(--color-grid)" stroke-dasharray="4 3" stroke-width="1"/>
+              <polyline fill="none" stroke="var(--color-primary)" stroke-width="2.2" points="12,34 52,30 92,24 132,18 172,13 208,10"/>
+              <polyline fill="none" stroke="var(--color-warning)" stroke-width="2" points="12,38 52,35 92,31 132,27 172,22 208,19"/>
+            </svg>
+          </div>
+          <h3>__IC_CHECK__ SLA &amp; MTTR Trends</h3>
+          <p>3-month rolling SLA compliance &amp; remediation speed by severity.</p>
+        </div>
+
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <rect x="12" y="6" width="54" height="7" rx="3" fill="var(--color-primary)"/>
+              <rect x="12" y="18" width="96" height="7" rx="3" fill="var(--color-primary)"/>
+              <rect x="12" y="30" width="154" height="7" rx="3" fill="var(--color-primary-soft)"/>
+              <line x1="114" y1="3" x2="114" y2="41" stroke="var(--color-text-muted)" stroke-dasharray="3 3" stroke-width="1"/>
+            </svg>
+          </div>
+          <h3>__IC_WRENCH__ Patch Latency</h3>
+          <p>Median days to deploy patches across 5 infrastructure asset classes.</p>
+        </div>
+
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <polyline fill="none" stroke="var(--color-critical)" stroke-width="2.2" points="14,12 64,18 114,24 164,31 206,34"/>
+              <polyline fill="none" stroke="var(--color-success)" stroke-width="2.2" points="14,34 64,29 114,22 164,15 206,10"/>
+            </svg>
+          </div>
+          <h3>__IC_MAIL__ Phishing Metrics</h3>
+          <p>Monthly click vs. report rates tracked against the &lt; 10% target.</p>
+        </div>
+
+        <div class="b-card">
+          <div class="b-visual" aria-hidden="true">
+            <svg viewBox="0 0 220 44">
+              <rect x="8" y="12" width="62" height="20" rx="10" fill="var(--color-secondary)"/>
+              <text x="39" y="25" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--color-on-secondary)">On target</text>
+              <rect x="78" y="12" width="62" height="20" rx="10" fill="var(--color-surface-elevated)" stroke="var(--color-warning)" stroke-width="1"/>
+              <text x="109" y="25" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--color-text-primary)">Attention</text>
+              <rect x="148" y="12" width="64" height="20" rx="10" fill="var(--color-surface-elevated)" stroke="var(--color-critical)" stroke-width="1"/>
+              <text x="180" y="25" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--color-critical)">Off target</text>
+            </svg>
+          </div>
+          <h3>__IC_TARGET__ Executive KPIs</h3>
+          <p>Auto-generated quarterly summary &amp; target status badges from live data.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. Frameworks and standards -->
-  <section id="frameworks">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Frameworks and standards</h2>
-        <p>rskd aligns its risk scoring structure, control references, and reporting cadence with widely adopted cybersecurity and GRC frameworks.</p>
-      </div>
-      <div class="grid-3">
-        <div class="card">
-          <div class="card-top"><h3>ISO/IEC 27001 &amp; ISO 27005</h3><span class="badge badge-accent">Control &amp; Risk Alignment</span></div>
-          <p>Each risk register entry maps to an ISO/IEC 27001:2022 Annex A control reference for audit traceability, and the 5×5 likelihood × impact matrix follows ISO 27005 qualitative scoring practices.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>NIST Cybersecurity Framework</h3><span class="badge badge-accent">Risk &amp; Metrics Alignment</span></div>
-          <p>Supports NIST CSF outcomes across Identify, Protect, Detect, and Respond through residual risk tracking, patching speed, phishing awareness, and remediation metrics, with 5×5 scales consistent with NIST SP 800-30.</p>
-        </div>
-        <div class="card">
-          <div class="card-top"><h3>COBIT</h3><span class="badge badge-accent">Governance Alignment</span></div>
-          <p>Reinforces IT governance and risk management accountability through named risk owners, explicit KPI targets, quarterly executive reporting, and documented treatment decisions.</p>
-        </div>
-      </div>
-      <div class="disclaimer">
-        <strong>Alignment notice:</strong> rskd maps concepts, scoring scales, and control references to ISO/IEC 27001,
-        NIST CSF / SP 800-30, and COBIT for structured reporting and learning. It does not claim formal certification
-        or full regulatory compliance.
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. How it works -->
+  <!-- 3. Visual Pipeline -->
   <section id="workflow">
     <div class="wrap">
-      <div class="section-head">
-        <h2>How it works</h2>
-        <p>A deterministic, reproducible pipeline transforms plain CSV exports into a self-contained HTML dashboard with no backend database required.</p>
+      <div class="sec-row">
+        <h2>How It Works</h2>
+        <span>Reproducible static pipeline — zero backend database</span>
       </div>
-      <div class="grid-4">
-        <div class="card">
-          <div class="step-num">1</div>
-          <h3>Security Data</h3>
-          <p>Ingests structured CSV records for risks, findings, phishing campaigns, and patch deployments — seeded deterministically or replaced with real exports.</p>
-          <div class="step-meta">data/*.csv · generate_data.py</div>
-        </div>
-        <div class="card">
-          <div class="step-num">2</div>
-          <h3>Risk Processing</h3>
-          <p>Applies shared, unit-tested SLA thresholds, age buckets, 5×5 risk banding, and target status rules from a centralized Python rules module.</p>
-          <div class="step-meta">kpis.py · tests/test_kpis.py</div>
-        </div>
-        <div class="card">
-          <div class="step-num">3</div>
-          <h3>KPI Calculation</h3>
-          <p>Computes 3-month rolling SLA and MTTR series, quarter-over-quarter deltas, median patch latency, heatmap counts, and an executive summary narrative.</p>
-          <div class="step-meta">build_dashboard.py · pandas</div>
-        </div>
-        <div class="card">
-          <div class="step-num">4</div>
-          <h3>Dashboard Visualization</h3>
-          <p>Bundles Chart.js locally and outputs a single self-contained HTML dashboard with interactive charts, hover tooltips, table fallbacks, and light/dark themes.</p>
-          <div class="step-meta">dist/dashboard.html · Chart.js</div>
-        </div>
+      <div class="pipe-card">
+        <svg viewBox="0 0 920 116" role="img" aria-label="Pipeline: Security Data CSVs to Risk Processing in kpis.py to KPI Calculation in pandas to Self-contained HTML Dashboard">
+          <defs>
+            <marker id="pArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-primary)" />
+            </marker>
+          </defs>
+          <rect x="8" y="16" width="196" height="84" rx="10" fill="var(--color-background)" stroke="var(--color-border)" stroke-width="1.2"/>
+          <text x="106" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-text-primary)">1. Security Data</text>
+          <text x="106" y="66" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--color-primary)">data/*.csv</text>
+          <text x="106" y="84" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">Risks, findings, phishing, patches</text>
+
+          <line x1="204" y1="58" x2="240" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#pArr)"/>
+
+          <rect x="244" y="16" width="196" height="84" rx="10" fill="var(--color-background)" stroke="var(--color-border)" stroke-width="1.2"/>
+          <text x="342" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-text-primary)">2. Risk Processing</text>
+          <text x="342" y="66" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--color-primary)">kpis.py</text>
+          <text x="342" y="84" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">5×5 bands, SLAs &amp; targets</text>
+
+          <line x1="440" y1="58" x2="476" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#pArr)"/>
+
+          <rect x="480" y="16" width="196" height="84" rx="10" fill="var(--color-background)" stroke="var(--color-border)" stroke-width="1.2"/>
+          <text x="578" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-text-primary)">3. KPI Calculation</text>
+          <text x="578" y="66" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--color-primary)">pandas · build_*.py</text>
+          <text x="578" y="84" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">Rolling windows &amp; deltas</text>
+
+          <line x1="676" y1="58" x2="712" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#pArr)"/>
+
+          <rect x="716" y="16" width="196" height="84" rx="10" fill="var(--color-accent-tint)" stroke="var(--color-primary)" stroke-width="1.4"/>
+          <text x="814" y="46" text-anchor="middle" font-size="13" font-weight="700" fill="var(--color-text-primary)">4. HTML Dashboard</text>
+          <text x="814" y="66" text-anchor="middle" font-size="11" font-family="var(--font-mono)" fill="var(--color-primary)">Chart.js 4.4.1</text>
+          <text x="814" y="84" text-anchor="middle" font-size="10.5" fill="var(--color-text-secondary)">Offline &amp; GitHub Pages ready</text>
+        </svg>
       </div>
     </div>
   </section>
 
-  <!-- 6. Technology stack -->
-  <section id="stack">
+  <!-- 4. Standards & Tech Stack Strip -->
+  <section id="standards-stack">
+    <div class="wrap grid-2">
+      <div class="card">
+        <h3>__IC_LOCK__ Framework Alignment</h3>
+        <div class="pill-row">
+          <span class="pill pill-accent">ISO/IEC 27001</span>
+          <span class="pill pill-accent">ISO 27005</span>
+          <span class="pill pill-accent">NIST Cybersecurity Framework</span>
+          <span class="pill pill-accent">NIST SP 800-30</span>
+          <span class="pill pill-accent">COBIT</span>
+        </div>
+        <p class="mini-note">
+          Maps scoring scales and control references for structured reporting &amp; learning; does not claim formal certification.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>__IC_TERM__ Stack &amp; One-Command Run</h3>
+        <div class="pill-row">
+          <span class="pill">Python 3</span>
+          <span class="pill">pandas &ge; 2.0</span>
+          <span class="pill">Chart.js 4.4.1</span>
+          <span class="pill">HTML5 / CSS3 / JS</span>
+          <span class="pill">pytest</span>
+          <span class="pill">GitHub Actions</span>
+        </div>
+        <div class="cmd-chip"><span>$ ./start.sh</span><span style="color:var(--color-text-muted)"># builds, tests &amp; serves locally</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Explore Hub -->
+  <section id="explore">
     <div class="wrap">
-      <div class="section-head">
-        <h2>Technology stack</h2>
-        <p>Built deliberately with lightweight, inspectable tools already present in this repository — zero external runtime dependencies.</p>
+      <div class="sec-row">
+        <h2>Explore the Platform</h2>
+        <span>4 unified pages · persistent light &amp; dark themes</span>
       </div>
       <div class="grid-3">
-        <div class="card">
-          <div class="stack-tag">Core Engine</div>
-          <h3>Python 3</h3>
-          <p>Powers the KPI rules engine (<code>kpis.py</code>), deterministic data seeder (<code>generate_data.py</code>), and static HTML builders.</p>
-        </div>
-        <div class="card">
-          <div class="stack-tag">Data Processing</div>
-          <h3>pandas (&ge; 2.0)</h3>
-          <p>Handles CSV parsing, rolling 3-month KPI windows, severity grouping, median latency aggregation, and risk ranking.</p>
-        </div>
-        <div class="card">
-          <div class="stack-tag">Data Visualization</div>
-          <h3>Chart.js v4.4.1</h3>
-          <p>Vendored locally in <code>vendor/chart.umd.js</code> and inlined into the dashboard for offline-ready line and bar charts with custom target lines.</p>
-        </div>
-        <div class="card">
-          <div class="stack-tag">Frontend</div>
-          <h3>HTML5, CSS3 &amp; Vanilla JS</h3>
-          <p>Centralized <code>:root</code> CSS design tokens, responsive CSS Grid layouts, accessible table fallbacks, and light/dark mode toggling.</p>
-        </div>
-        <div class="card">
-          <div class="stack-tag">Storage</div>
-          <h3>Schema-Documented CSVs</h3>
-          <p>Plain-text files in <code>data/</code> that can be version-controlled, audited, or swapped with scanner and ticketing exports.</p>
-        </div>
-        <div class="card">
-          <div class="stack-tag">Quality &amp; CI</div>
-          <h3>pytest &amp; GitHub Actions</h3>
-          <p>Automated unit tests in <code>tests/test_kpis.py</code> and CI verification in <code>.github/workflows/ci.yml</code> on every push and pull request.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Documentation & Project Info section (consolidated) -->
-  <section id="documentation">
-    <div class="wrap">
-      <div class="doc-panel" style="margin-bottom:18px">
-        <div>
-          <span class="badge badge-live" style="margin-bottom:8px">Knowledge Center · Methodology · Architecture</span>
-          <h2 style="font-size:19px;margin:0">Documentation, Interactive Methodology &amp; Architecture</h2>
-          <p>
-            Everything is unified inside the Docs hub: cybersecurity articles, the interactive 5×5 Risk Calculator
-            &amp; Heatmap, system architecture diagrams, and setup instructions.
-          </p>
-        </div>
-        <div class="doc-actions">
-          <a class="btn btn-primary" href="./docs.html">Open Docs →</a>
-          <a class="btn btn-secondary" href="./docs.html#interactive-methodology">5×5 Calculator</a>
-          <a class="btn btn-secondary" href="./playground.html">Try Playground</a>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Development Journey &amp; Contributions</h3>
-          <p style="margin-bottom:10px">
-            Built incrementally from a deterministic CSV risk register and tested KPI engine (<code>kpis.py</code>)
-            into a unified 4-page cybersecurity platform with zero external runtime dependencies.
-            Contributions are welcome via feature branches (<code>feature/&lt;name&gt;</code>) with passing
-            <code>python -m pytest tests/ -q</code> checks.
-          </p>
-          <div class="doc-actions">
-            <a class="btn btn-secondary btn-sm" href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository →</a>
-            <a class="btn btn-secondary btn-sm" href="__ISSUES_URL__" target="_blank" rel="noopener noreferrer">Report an Issue</a>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Maintainer &amp; Project Info</h3>
-          <p style="margin-bottom:6px">
-            <strong style="color:var(--color-text-primary)">__DEV_NAME__</strong> ·
-            <span style="color:var(--color-text-muted)">__DEV_ROLE__</span>
-          </p>
-          <p style="margin-bottom:10px">__DEV_BIO__</p>
-          <a class="btn btn-secondary btn-sm" href="__DEV_GITHUB__" target="_blank" rel="noopener noreferrer">GitHub Profile →</a>
-        </div>
+        <a class="hub-card" href="./dashboard.html">
+          <h3><span>__IC_DASH__ KPI Dashboard</span><span>→</span></h3>
+          <p>Executive summary, 5×5 residual heatmap, 5 Chart.js trends, and full 60-risk register.</p>
+          <span class="hub-link">Open Dashboard</span>
+        </a>
+        <a class="hub-card" href="./docs.html">
+          <h3><span>__IC_BOOK__ Docs &amp; Methodology</span><span>→</span></h3>
+          <p>10 GRC articles, interactive 5×5 Risk Calculator, and Technical Architecture diagrams.</p>
+          <span class="hub-link">Open Docs</span>
+        </a>
+        <a class="hub-card" href="./playground.html">
+          <h3><span>__IC_PLAY__ Cyber Playground</span><span>→</span></h3>
+          <p>5 hands-on fictional exercises: risk triage, phishing, incidents, and RBAC.</p>
+          <span class="hub-link">Start Exercises</span>
+        </a>
       </div>
     </div>
   </section>
 </main>
 
-<!-- 7. Footer -->
 <footer>
   <div class="wrap footer-grid">
     <div>
-      <strong style="color:var(--color-text-primary)">rskd – Cybersecurity Risk Intelligence</strong>
-      <div style="margin-top:4px">File-based cyber risk register &amp; security KPI dashboard · Demo data is synthetic</div>
-      <div style="margin-top:4px">&copy; 2026 rskd Contributors.</div>
+      <strong style="color:var(--color-text-primary)">rskd</strong> · Maintained by
+      <a href="__DEV_GITHUB__" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary)">__DEV_NAME__</a> · Synthetic demo data
     </div>
     <div class="footer-links" aria-label="Footer navigation">
       <a href="./index.html">Home</a>
@@ -1034,6 +675,7 @@ __TOPBAR__
       <a href="./docs.html">Docs</a>
       <a href="./playground.html">Playground</a>
       <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="__ISSUES_URL__" target="_blank" rel="noopener noreferrer">Issues</a>
     </div>
   </div>
 </footer>
@@ -1063,25 +705,20 @@ def build():
         .replace("__IC_HEAT__", icon("heatmap", 15))
         .replace("__IC_TARGET__", icon("target", 15))
         .replace("__IC_CHECK__", icon("check", 15))
-        .replace("__IC_CLOCK__", icon("clock", 15))
         .replace("__IC_WRENCH__", icon("wrench", 15))
         .replace("__IC_MAIL__", icon("mail", 15))
+        .replace("__IC_LOCK__", icon("lock", 15))
+        .replace("__IC_TERM__", icon("terminal", 15))
+        .replace("__IC_PLAY__", icon("playground", 15))
         .replace("__N_RISKS__", str(m["n_risks"]))
         .replace("__N_FINDINGS__", str(m["n_findings"]))
         .replace("__N_CAMPAIGNS__", str(m["n_campaigns"]))
         .replace("__HIGH_RISKS__", str(m["high_risks"]))
         .replace("__PREVIEW_TILES__", render_preview_tiles(m))
         .replace("__MINI_HEATMAP__", render_mini_heatmap(m["heat"]))
-        .replace("__SLA_CRIT__", str(SLA_DAYS["Critical"]))
-        .replace("__SLA_HIGH__", str(SLA_DAYS["High"]))
-        .replace("__SLA_MED__", str(SLA_DAYS["Medium"]))
-        .replace("__SLA_TARGET__", str(TARGETS["sla_pct"]["target"]))
-        .replace("__PHISH_TARGET__", str(TARGETS["phish_click"]["target"]))
         .replace("__REPO_URL__", REPO_URL)
         .replace("__ISSUES_URL__", ISSUES_URL)
         .replace("__DEV_NAME__", dev["name"])
-        .replace("__DEV_ROLE__", dev["role"])
-        .replace("__DEV_BIO__", dev["bio"])
         .replace("__DEV_GITHUB__", dev["github_url"])
         .replace("__TODAY__", TODAY.isoformat())
     )
