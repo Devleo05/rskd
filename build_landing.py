@@ -19,7 +19,7 @@ DIST.mkdir(exist_ok=True)
 DOCS.mkdir(exist_ok=True)
 
 TODAY = date(2026, 11, 8)
-REPO_URL = "https://github.com/fsn4k3/risk-kpi-dashboard"
+REPO_URL = "https://github.com/Devleo05/rskd"
 
 
 def load_preview_metrics():

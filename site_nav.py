@@ -3,7 +3,7 @@
 Single source of truth so navigation links are never duplicated across builders.
 """
 
-REPO_URL = "https://github.com/Devleo05/cyber-risk-analysis"
+REPO_URL = "https://github.com/Devleo05/rskd"
 ISSUES_URL = f"{REPO_URL}/issues"
 
 NAV_ITEMS = [

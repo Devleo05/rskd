@@ -4,9 +4,9 @@ A lightweight, file-based **cyber risk register** and **security metrics dashboa
 turns raw security data (findings, phishing campaigns, patching records) into an
 executive-ready reporting view. Built to demonstrate how a security team can run a
 metrics and reporting framework without buying a GRC platform.
+![build](https://github.com/Devleo05/rskd/actions/workflows/ci.yml/badge.svg)
 
-
-
+**[→ Live demo](https://devleo05.github.io/rskd/)**
 
 ![Dashboard, light mode](docs/screenshot-light.png)
 

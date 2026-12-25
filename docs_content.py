@@ -5,7 +5,7 @@ so documented thresholds and SLA targets always stay synchronized with code.
 """
 from kpis import AGE_BUCKETS, SLA_DAYS, TARGETS
 
-REPO_URL = "https://github.com/fsn4k3/risk-kpi-dashboard"
+REPO_URL = "https://github.com/Devleo05/rskd"
 
 
 def get_doc_groups():

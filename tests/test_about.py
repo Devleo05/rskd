@@ -32,8 +32,8 @@ def test_about_page_build_and_sections():
         assert "Technology Stack" in html
         assert "Development Journey" in html
         assert "Repository &amp; Contributions" in html
-        assert "https://github.com/Devleo05/cyber-risk-analysis" in html
-        assert "https://github.com/Devleo05/cyber-risk-analysis/issues" in html
+        assert "https://github.com/Devleo05/rskd" in html
+        assert "https://github.com/Devleo05/rskd/issues" in html
         assert "Maintainer &amp; Developer Information" in html
         assert "--color-background: #f5f3eb" in html
         assert not re.search(r"__[A-Z0-9_]+__", html)
