@@ -36,18 +36,22 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
   font-variant-numeric: tabular-nums;
 }
 
-/* Unified Top Navigation Bar (identical on Home, Dashboard, Docs, Playground) */
+/* Unified Top Navigation Bar (pixel-identical on Home, Dashboard, Docs, Playground) */
 .site-topbar {
   position: sticky;
   top: 0;
   z-index: 60;
   background: var(--color-background);
   border-bottom: 1px solid var(--color-border);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
 }
 .site-topbar-inner {
   max-width: 1180px;
+  min-height: 56px;
   margin: 0 auto;
-  padding: 10px 16px;
+  padding: 8px 20px;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -60,6 +64,7 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
   font-family: var(--font-serif);
   font-weight: 700;
   font-size: 16px;
+  line-height: 1;
   color: var(--color-text-primary);
   text-decoration: none;
   letter-spacing: -0.02em;
@@ -80,7 +85,7 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
 .site-nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   margin-left: auto;
   flex-wrap: wrap;
 }
@@ -89,6 +94,7 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
   color: var(--color-text-secondary);
   font-size: 13.5px;
   font-weight: 500;
+  line-height: 1.2;
 }
 .site-nav-links a:hover,
 .site-nav-links a.current {
@@ -100,15 +106,17 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: 32px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   border-radius: 8px;
-  padding: 5px 12px;
+  padding: 0 12px;
   cursor: pointer;
-  font: inherit;
+  font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
   box-shadow: none;
 }
 .site-topbar #themeBtn:hover {
