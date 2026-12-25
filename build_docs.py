@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the RiskOps Cybersecurity Documentation & Knowledge Center
+"""Render the rskd Cybersecurity Documentation & Knowledge Center
 (dist/docs.html and docs/docs.html).
 """
 import json
@@ -19,8 +19,8 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation &amp; Knowledge Center – RiskOps</title>
-<meta name="description" content="Technical documentation for RiskOps: cybersecurity risk management, 5x5 risk assessment, remediation SLAs, exact KPI formulas, ISO/IEC 27001, NIST CSF, COBIT, and setup guide.">
+<title>Documentation &amp; Knowledge Center – rskd</title>
+<meta name="description" content="Technical documentation for rskd: cybersecurity risk management, 5x5 risk assessment, remediation SLAs, exact KPI formulas, ISO/IEC 27001, NIST CSF, COBIT, and setup guide.">
 <style>
 :root {
   color-scheme: light;
@@ -539,8 +539,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   <div class="topbar-inner">
     <button id="menuToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="docSidebar">Menu</button>
     <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RiskOps Docs</span>
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>rskd Docs</span>
     </a>
     <nav class="top-links" aria-label="Site navigation">
       __NAV_LINKS__
@@ -779,7 +779,7 @@ function renderArticle(id) {
     pager.appendChild(a);
   }
 
-  document.title = art.title + ' – RiskOps Documentation';
+  document.title = art.title + ' – rskd Documentation';
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 

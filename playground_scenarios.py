@@ -1,4 +1,4 @@
-"""Fictional cybersecurity scenarios and scoring/evaluation logic for the RiskOps Playground.
+"""Fictional cybersecurity scenarios and scoring/evaluation logic for the rskd Playground.
 
 Kept strictly separate from core KPI calculations in kpis.py; imports only
 kpis.risk_band so risk assessment scoring stays consistent with the platform.
@@ -60,7 +60,7 @@ EXERCISES = [
         "title": "Risk Assessment Challenge",
         "difficulty": "Intermediate",
         "minutes": 4,
-        "summary": "Score Likelihood (1–5), Impact (1–5), and select the right Risk Treatment using RiskOps 5×5 methodology.",
+        "summary": "Score Likelihood (1–5), Impact (1–5), and select the right Risk Treatment using rskd 5×5 methodology.",
         "lesson": "Consistent 5×5 scoring (Low 1–6, Medium 8–12, High 15–25) pairs quantitative prioritization with proportionate treatment (Avoid, Mitigate, Transfer, Accept).",
         "docLink": "./methodology.html",
         "docTitle": "Interactive Risk Methodology",

@@ -1,4 +1,4 @@
-"""Structured documentation content for the RiskOps Knowledge Center.
+"""Structured documentation content for the rskd Knowledge Center.
 
 Kept separate from KPI business logic; imports only shared constants from kpis.py
 so documented thresholds and SLA targets always stay synchronized with code.
@@ -30,9 +30,9 @@ def get_doc_groups():
                     "summary": "Platform purpose, core objectives, implemented capabilities, and explicit scope limitations.",
                     "related": ["risk-management", "security-kpis", "getting-started"],
                     "body": f"""
-<h2 id="what-is-platform">What is the RiskOps Platform?</h2>
+<h2 id="what-is-platform">What is the rskd Platform?</h2>
 <p>
-  <strong>RiskOps – Cybersecurity Risk Intelligence</strong> (<code>risk-kpi-dashboard</code>) is a lightweight,
+  <strong>rskd – Cybersecurity Risk Intelligence</strong> (<code>risk-kpi-dashboard</code>) is a lightweight,
   file-based cybersecurity risk register and security metrics platform. It reads structured CSV datasets
   covering organizational risks, security findings, phishing simulations, and patch deployments, computes
   standardized KPIs in Python, and generates a self-contained HTML dashboard with interactive visualizations.
@@ -41,7 +41,7 @@ def get_doc_groups():
 <h2 id="why-developed">Why Was It Developed?</h2>
 <p>
   Many security teams and learners face a gap between ad-hoc spreadsheets and expensive enterprise GRC suites.
-  RiskOps demonstrates how a transparent, version-controlled, Python-based reporting workflow can deliver
+  rskd demonstrates how a transparent, version-controlled, Python-based reporting workflow can deliver
   executive and operational visibility with zero backend infrastructure or external runtime dependencies.
 </p>
 
@@ -64,7 +64,7 @@ def get_doc_groups():
 
 <h2 id="project-limitations">Project Limitations</h2>
 <div class="callout callout-warn">
-  <strong>Scope Boundary:</strong> RiskOps is an offline reporting, risk-tracking, and learning platform. It does
+  <strong>Scope Boundary:</strong> rskd is an offline reporting, risk-tracking, and learning platform. It does
   <strong>not</strong> perform automated network scanning, detect live security attacks, ingest SIEM/EDR telemetry in real time,
   or enforce regulatory compliance.
 </div>
@@ -106,13 +106,13 @@ def get_doc_groups():
 <h3 id="risk-identification">1. Risk Identification</h3>
 <p>
   Systematically catalog critical assets, realistic threat scenarios, underlying vulnerabilities, and responsible
-  owners. In RiskOps, each identified risk is recorded as a row in <code>data/risks.csv</code> with a unique ID
+  owners. In rskd, each identified risk is recorded as a row in <code>data/risks.csv</code> with a unique ID
   (<code>R-001</code> through <code>R-060</code>) and mapped to an ISO/IEC 27001:2022 Annex A control reference.
 </p>
 
 <h3 id="risk-analysis">2. Risk Analysis</h3>
 <p>
-  Estimate the likelihood of the threat occurring and the business impact if it succeeds. RiskOps records both
+  Estimate the likelihood of the threat occurring and the business impact if it succeeds. rskd records both
   <strong>inherent</strong> ratings (before controls) and <strong>residual</strong> ratings (after current treatment).
 </p>
 
@@ -145,7 +145,7 @@ def get_doc_groups():
                     "body": """
 <h2 id="likelihood-impact">Likelihood and Impact Scales</h2>
 <p>
-  RiskOps evaluates risks on a <strong>5&times;5 qualitative matrix</strong> aligned with ISO 27005 and NIST SP 800-30:
+  rskd evaluates risks on a <strong>5&times;5 qualitative matrix</strong> aligned with ISO 27005 and NIST SP 800-30:
 </p>
 <table>
   <thead>
@@ -185,7 +185,7 @@ def get_doc_groups():
   <li><strong>Residual Risk</strong>: Remaining exposure after existing controls or treatments take effect (<code>residual_likelihood &times; residual_impact</code>).</li>
 </ul>
 <p>
-  The RiskOps dashboard leads with <strong>residual risk</strong> because leadership decisions must focus on
+  The rskd dashboard leads with <strong>residual risk</strong> because leadership decisions must focus on
   what remains exposed today rather than theoretical uncontrolled risk.
 </p>
 
@@ -201,7 +201,7 @@ def get_doc_groups():
 <p>
   A 5&times;5 risk heatmap plots <strong>Likelihood</strong> on the horizontal axis (1&ndash;5) against
   <strong>Impact</strong> on the vertical axis (1&ndash;5). Each cell displays the count of risks at that
-  residual coordinate. In RiskOps, hovering over any populated cell reveals the exact risk IDs and threat names
+  residual coordinate. In rskd, hovering over any populated cell reveals the exact risk IDs and threat names
   in that cell, enabling quick identification of high-exposure clusters in the upper-right quadrant.
 </p>
 """,
@@ -222,7 +222,7 @@ def get_doc_groups():
 
 <h2 id="risk-owners">Risk Owners</h2>
 <p>
-  Every risk and finding must have a single named accountable owner &mdash; not a generic team alias. In RiskOps,
+  Every risk and finding must have a single named accountable owner &mdash; not a generic team alias. In rskd,
   risks and findings are assigned to accountable leadership roles (<code>CISO</code>, <code>Head of IT</code>,
   <code>IT Operations Lead</code>, <code>Engineering Lead</code>, <code>HR Director</code>, and
   <code>Procurement Lead</code>) so remediation progress and risk acceptance decisions remain traceable.
@@ -251,7 +251,7 @@ def get_doc_groups():
 <h2 id="residual-evaluation">Residual Risk Evaluation</h2>
 <p>
   Remediation is complete only when controls are verified and the residual score is re-evaluated. If a risk's
-  residual score remains <strong>&ge; 15 (High)</strong> after initial treatment, RiskOps highlights it in both
+  residual score remains <strong>&ge; 15 (High)</strong> after initial treatment, rskd highlights it in both
   the executive summary count and the <em>Top Residual Risks</em> table so leadership can authorize additional
   funding, stronger compensating controls, or formal risk acceptance.
 </p>
@@ -328,7 +328,7 @@ def get_doc_groups():
                 {
                     "id": "framework-iso27001",
                     "title": "ISO/IEC 27001",
-                    "summary": "ISMS purpose, structure, Annex A controls, and how RiskOps aligns with ISO 27001 & ISO 27005.",
+                    "summary": "ISMS purpose, structure, Annex A controls, and how rskd aligns with ISO 27001 & ISO 27005.",
                     "related": ["framework-nist-csf", "framework-cobit", "risk-assessment"],
                     "body": """
 <h2 id="iso-purpose">Purpose &amp; Overview</h2>
@@ -362,7 +362,7 @@ def get_doc_groups():
 <h2 id="iso-project-scope">Framework Concepts vs. Project Implementation</h2>
 <table>
   <thead>
-    <tr><th>ISO/IEC 27001 / 27005 Concept</th><th>Status in RiskOps</th></tr>
+    <tr><th>ISO/IEC 27001 / 27005 Concept</th><th>Status in rskd</th></tr>
   </thead>
   <tbody>
     <tr><td>Risk register with assets, threats, vulnerabilities, owners, and treatment</td><td><strong>Implemented</strong> in <code>data/risks.csv</code> and dashboard register</td></tr>
@@ -406,7 +406,7 @@ def get_doc_groups():
 <h2 id="nist-project-scope">Framework Concepts vs. Project Implementation</h2>
 <table>
   <thead>
-    <tr><th>NIST CSF / SP 800-30 Concept</th><th>Status in RiskOps</th></tr>
+    <tr><th>NIST CSF / SP 800-30 Concept</th><th>Status in rskd</th></tr>
   </thead>
   <tbody>
     <tr><td>5&times;5 likelihood &times; impact risk scoring (SP 800-30)</td><td><strong>Implemented</strong> in risk register and residual heatmap</td></tr>
@@ -420,7 +420,7 @@ def get_doc_groups():
                 {
                     "id": "framework-cobit",
                     "title": "COBIT",
-                    "summary": "IT governance vs. management objectives and how RiskOps supports measurable oversight.",
+                    "summary": "IT governance vs. management objectives and how rskd supports measurable oversight.",
                     "related": ["framework-iso27001", "framework-nist-csf", "risk-remediation"],
                     "body": """
 <h2 id="cobit-purpose">Purpose &amp; Overview</h2>
@@ -452,7 +452,7 @@ def get_doc_groups():
 <h2 id="cobit-project-scope">Framework Concepts vs. Project Implementation</h2>
 <table>
   <thead>
-    <tr><th>COBIT Concept</th><th>Status in RiskOps</th></tr>
+    <tr><th>COBIT Concept</th><th>Status in rskd</th></tr>
   </thead>
   <tbody>
     <tr><td>Named risk ownership &amp; documented treatment decisions (APO12)</td><td><strong>Implemented</strong> in <code>data/risks.csv</code></td></tr>
@@ -558,9 +558,9 @@ python build_docs.py</code></pre>
   typical operational patching speed.
 </p>
 
-<h2 id="faq-limitations">Does RiskOps scan my network or certify ISO 27001 compliance?</h2>
+<h2 id="faq-limitations">Does rskd scan my network or certify ISO 27001 compliance?</h2>
 <p>
-  No. RiskOps does not perform vulnerability scanning, live attack detection, or compliance auditing. It is a
+  No. rskd does not perform vulnerability scanning, live attack detection, or compliance auditing. It is a
   transparent reporting and quantification tool that visualizes risk and remediation data you provide.
 </p>
 """,

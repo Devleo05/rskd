@@ -38,7 +38,7 @@ jobs:
           test -s dist/dashboard.html
           grep -q "Security Risk &amp; KPI Dashboard" dist/dashboard.html
           test -s dist/index.html
-          grep -q "RiskOps – Cybersecurity Risk Intelligence" dist/index.html
+          grep -q "rskd – Cybersecurity Risk Intelligence" dist/index.html
           test -s dist/docs.html
           grep -q "Documentation &amp; Knowledge Center" dist/docs.html
           test -s dist/methodology.html
@@ -48,4 +48,4 @@ jobs:
           test -s dist/playground.html
           grep -q "Interactive Cybersecurity Playground" dist/playground.html
           test -s dist/about.html
-          grep -q "About RiskOps" dist/about.html
+          grep -q "About rskd" dist/about.html

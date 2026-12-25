@@ -1,4 +1,4 @@
-# Security Risk Register & KPI Dashboard
+# rskd — Security Risk Register & KPI Dashboard
 
 A lightweight, file-based **cyber risk register** and **security metrics dashboard** that
 turns raw security data (findings, phishing campaigns, patching records) into an
