@@ -315,10 +315,16 @@ const DATA = {"months": ["Nov 25", "Dec 25", "Jan 26", "Feb 26", "Mar 26", "Apr 
 
 /* ---------- theme ---------- */
 const root = document.documentElement;
+try {
+  const saved = localStorage.getItem('rskd-theme');
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
+} catch (e) {}
 const btn = document.getElementById('themeBtn');
 btn.addEventListener('click', () => {
   const dark = getComputedStyle(root).colorScheme.includes('dark');
-  root.dataset.theme = dark ? 'light' : 'dark';
+  const next = dark ? 'light' : 'dark';
+  root.dataset.theme = next;
+  try { localStorage.setItem('rskd-theme', next); } catch (e) {}
   renderAll();
 });
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);

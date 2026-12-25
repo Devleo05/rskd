@@ -11,6 +11,7 @@ import shutil
 import pandas as pd
 
 from kpis import SLA_DAYS, TARGETS, tile_status
+from site_nav import ISSUES_URL, REPO_URL, THEME_TOGGLE_JS, render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -19,7 +20,17 @@ DIST.mkdir(exist_ok=True)
 DOCS.mkdir(exist_ok=True)
 
 TODAY = date(2026, 11, 8)
-REPO_URL = "https://github.com/Devleo05/rskd"
+
+# Configurable maintainer profile — customize directly here.
+DEVELOPER_PROFILE = {
+    "name": "Devleo05",
+    "role": "Repository Maintainer (configurable in build_landing.py)",
+    "github_url": "https://github.com/Devleo05",
+    "bio": (
+        "Customize DEVELOPER_PROFILE in build_landing.py to add your own "
+        "background, focus areas, and contact links."
+    ),
+}
 
 
 def load_preview_metrics():
@@ -326,7 +337,7 @@ a:focus-visible, button:focus-visible {
   font-size: 13.5px;
   font-weight: 500;
 }
-.nav-links a:hover { color: var(--color-primary); }
+.nav-links a:hover, .nav-links a.current { color: var(--color-primary); font-weight: 600; }
 .nav-actions { display: flex; align-items: center; gap: 10px; }
 #themeBtn {
   border: 1px solid var(--color-border);
@@ -703,24 +714,14 @@ footer {
 
 <nav class="nav" aria-label="Primary navigation">
   <div class="nav-inner">
-    <a class="brand" href="#top">
+    <a class="brand" href="./index.html">
       <span class="brand-mark" aria-hidden="true">r</span>
       <span>rskd</span>
     </a>
     <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#capabilities">Capabilities</a>
-      <a href="#frameworks">Frameworks</a>
-      <a href="#workflow">How It Works</a>
-      <a href="#stack">Tech Stack</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
-      <a href="./architecture.html">Architecture</a>
-      <a href="./playground.html">Playground</a>
-      <a href="./about.html">About</a>
+      __NAV_LINKS__
     </div>
     <div class="nav-actions">
-      <a class="btn btn-primary btn-sm" href="./dashboard.html">Explore Dashboard</a>
       <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
     </div>
   </div>
@@ -974,22 +975,47 @@ footer {
     </div>
   </section>
 
-  <!-- Documentation section -->
+  <!-- Documentation & Project Info section (consolidated) -->
   <section id="documentation">
     <div class="wrap">
-      <div class="doc-panel">
+      <div class="doc-panel" style="margin-bottom:18px">
         <div>
-          <span class="badge badge-live" style="margin-bottom:8px">Knowledge Center · Implemented</span>
-          <h2 style="font-size:19px;margin:0">Documentation &amp; Risk Methodology</h2>
+          <span class="badge badge-live" style="margin-bottom:8px">Knowledge Center · Methodology · Architecture</span>
+          <h2 style="font-size:19px;margin:0">Documentation, Interactive Methodology &amp; Architecture</h2>
           <p>
-            Explore the Cybersecurity Knowledge Center covering risk management fundamentals, 5×5 risk assessment,
-            remediation SLAs, exact KPI formulas, ISO/IEC 27001, NIST CSF, COBIT, setup instructions, and FAQs.
+            Everything is unified inside the Docs hub: cybersecurity articles, the interactive 5×5 Risk Calculator
+            &amp; Heatmap, system architecture diagrams, and setup instructions.
           </p>
         </div>
         <div class="doc-actions">
-          <a class="btn btn-primary" href="./docs.html">Open Knowledge Center →</a>
-          <a class="btn btn-secondary" href="./methodology.html">Interactive Methodology</a>
-          <a class="btn btn-secondary" href="./dashboard.html">Explore Dashboard</a>
+          <a class="btn btn-primary" href="./docs.html">Open Docs →</a>
+          <a class="btn btn-secondary" href="./docs.html#interactive-methodology">5×5 Calculator</a>
+          <a class="btn btn-secondary" href="./playground.html">Try Playground</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Development Journey &amp; Contributions</h3>
+          <p style="margin-bottom:10px">
+            Built incrementally from a deterministic CSV risk register and tested KPI engine (<code>kpis.py</code>)
+            into a unified 4-page cybersecurity platform with zero external runtime dependencies.
+            Contributions are welcome via feature branches (<code>feature/&lt;name&gt;</code>) with passing
+            <code>python -m pytest tests/ -q</code> checks.
+          </p>
+          <div class="doc-actions">
+            <a class="btn btn-secondary btn-sm" href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository →</a>
+            <a class="btn btn-secondary btn-sm" href="__ISSUES_URL__" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Maintainer &amp; Project Info</h3>
+          <p style="margin-bottom:6px">
+            <strong style="color:var(--color-text-primary)">__DEV_NAME__</strong> ·
+            <span style="color:var(--color-text-muted)">__DEV_ROLE__</span>
+          </p>
+          <p style="margin-bottom:10px">__DEV_BIO__</p>
+          <a class="btn btn-secondary btn-sm" href="__DEV_GITHUB__" target="_blank" rel="noopener noreferrer">GitHub Profile →</a>
         </div>
       </div>
     </div>
@@ -1005,25 +1031,17 @@ footer {
       <div style="margin-top:4px">&copy; 2026 rskd Contributors.</div>
     </div>
     <div class="footer-links" aria-label="Footer navigation">
+      <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
-      <a href="./architecture.html">Architecture</a>
+      <a href="./docs.html">Docs</a>
       <a href="./playground.html">Playground</a>
-      <a href="./about.html">About</a>
-      <a href="__REPO_URL__/blob/main/METHODOLOGY.md" target="_blank" rel="noopener noreferrer">Methodology</a>
-      <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
   </div>
 </footer>
 
 <script>
-const root = document.documentElement;
-const btn = document.getElementById('themeBtn');
-btn.addEventListener('click', () => {
-  const dark = getComputedStyle(root).colorScheme.includes('dark');
-  root.dataset.theme = dark ? 'light' : 'dark';
-});
+__THEME_TOGGLE_JS__
 </script>
 </body>
 </html>
@@ -1032,8 +1050,11 @@ btn.addEventListener('click', () => {
 
 def build():
     m = load_preview_metrics()
+    dev = DEVELOPER_PROFILE
     html = (
         HTML_TEMPLATE
+        .replace("__NAV_LINKS__", render_nav_links("./index.html"))
+        .replace("__THEME_TOGGLE_JS__", THEME_TOGGLE_JS)
         .replace("__N_RISKS__", str(m["n_risks"]))
         .replace("__N_FINDINGS__", str(m["n_findings"]))
         .replace("__N_CAMPAIGNS__", str(m["n_campaigns"]))
@@ -1046,6 +1067,11 @@ def build():
         .replace("__SLA_TARGET__", str(TARGETS["sla_pct"]["target"]))
         .replace("__PHISH_TARGET__", str(TARGETS["phish_click"]["target"]))
         .replace("__REPO_URL__", REPO_URL)
+        .replace("__ISSUES_URL__", ISSUES_URL)
+        .replace("__DEV_NAME__", dev["name"])
+        .replace("__DEV_ROLE__", dev["role"])
+        .replace("__DEV_BIO__", dev["bio"])
+        .replace("__DEV_GITHUB__", dev["github_url"])
         .replace("__TODAY__", TODAY.isoformat())
     )
 

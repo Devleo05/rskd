@@ -3,9 +3,84 @@
 Kept separate from KPI business logic; imports only shared constants from kpis.py
 so documented thresholds and SLA targets always stay synchronized with code.
 """
-from kpis import AGE_BUCKETS, SLA_DAYS, TARGETS
+from pathlib import Path
 
-REPO_URL = "https://github.com/Devleo05/rskd"
+from kpis import AGE_BUCKETS, SLA_DAYS, TARGETS, risk_band
+from site_nav import REPO_URL
+
+ROOT = Path(__file__).parent
+
+LIKELIHOOD_LABELS = {
+    1: ("Rare", "Not expected within 5 years"),
+    2: ("Unlikely", "Once in 2–5 years"),
+    3: ("Possible", "Once a year"),
+    4: ("Likely", "Several times a year"),
+    5: ("Almost certain", "Monthly or more"),
+}
+
+IMPACT_LABELS = {
+    1: ("Negligible", "No measurable business effect"),
+    2: ("Minor", "Limited effect, handled within team"),
+    3: ("Moderate", "Noticeable disruption or cost"),
+    4: ("Major", "Serious disruption, regulatory interest"),
+    5: ("Severe", "Threatens business objectives"),
+}
+
+BAND_GUIDANCE = {
+    "Low": "Accept or monitor under standard controls; review annually.",
+    "Medium": "Documented treatment plan required with a named owner; review quarterly.",
+    "High": "Named executive owner, funded remediation or compensating control, and management visibility required.",
+}
+
+DOCUMENTED_PATHS = [
+    ("generate_data.py", "Deterministic synthetic data seeder (seed 20261108) writing 12 months of CSV datasets into data/."),
+    ("kpis.py", "Shared KPI rules engine: SLA_DAYS, AGE_BUCKETS, TARGETS, age_bucket(), risk_band(), and tile_status()."),
+    ("site_nav.py", "Single source of truth for the 4-page navigation bar, repository metadata, and localStorage theme sync."),
+    ("build_dashboard.py", "Loads data/*.csv with pandas, computes rolling KPIs and heatmap counts, inlines Chart.js, and writes dist/dashboard.html."),
+    ("build_landing.py", "Builds the unified Home page (dist/index.html, docs/index.html) with live CSV preview, overview, and maintainer info."),
+    ("docs_content.py", "Structured documentation articles, 5×5 methodology model, and verified architecture metadata."),
+    ("build_docs.py", "Builds the unified Docs & Knowledge Center (dist/docs.html, docs/docs.html) including interactive 5×5 methodology and architecture."),
+    ("playground_scenarios.py", "Fictional cybersecurity exercises and pure-Python evaluation logic for the Playground."),
+    ("build_playground.py", "Builds the Interactive Cybersecurity Playground (dist/playground.html, docs/playground.html)."),
+    ("run.py", "Single-command cross-platform bootstrapper, builder, test runner, and local HTTP server (wrapped by start.sh)."),
+    ("requirements.txt", "Runtime Python dependency specification (pandas>=2.0)."),
+    ("data/", "Schema-documented flat CSV files: risks.csv, findings.csv, phishing.csv, patching.csv."),
+    ("vendor/chart.umd.js", "Vendored Chart.js v4.4.1 library inlined directly into dist/dashboard.html for offline rendering."),
+    ("dist/", "Generated self-contained HTML build artifacts (index.html, dashboard.html, docs.html, playground.html)."),
+    ("docs/", "GitHub Pages publication mirror of generated HTML files, .nojekyll, and reference screenshots."),
+    ("tests/", "Pytest automated test suite validating KPI rules, page builds, methodology matrix, architecture paths, and playground scoring."),
+    (".github/workflows/ci.yml", "GitHub Actions CI pipeline running pytest, data generation, static builds, and HTML sanity checks."),
+]
+
+
+def verify_documented_paths():
+    """Verify every documented file or directory actually exists in the repository."""
+    missing = [rel for rel, _desc in DOCUMENTED_PATHS if not (ROOT / rel).exists()]
+    if missing:
+        raise FileNotFoundError(f"Documented paths missing from repository: {missing}")
+    return DOCUMENTED_PATHS
+
+
+def build_matrix_model():
+    """Compute all 25 likelihood x impact cells and band distribution using kpis.risk_band."""
+    cells = []
+    band_by_score = {}
+    counts = {"Low": 0, "Medium": 0, "High": 0}
+    for impact in range(5, 0, -1):
+        for likelihood in range(1, 6):
+            score = likelihood * impact
+            band = risk_band(score)
+            band_by_score[score] = band
+            counts[band] += 1
+            cells.append({"likelihood": likelihood, "impact": impact, "score": score, "band": band})
+    return {
+        "cells": cells,
+        "bandByScore": band_by_score,
+        "counts": counts,
+        "likelihoodLabels": LIKELIHOOD_LABELS,
+        "impactLabels": IMPACT_LABELS,
+        "bandGuidance": BAND_GUIDANCE,
+    }
 
 
 def get_doc_groups():
@@ -499,13 +574,17 @@ pip install pytest</code></pre>
 <p>Runs the deterministic seeder (<code>random.seed(20261108)</code>) and writes <code>data/risks.csv</code>, <code>data/findings.csv</code>, <code>data/phishing.csv</code>, and <code>data/patching.csv</code>:</p>
 <pre><code>python generate_data.py</code></pre>
 
-<h2 id="build-outputs">5. Build the Dashboard, Landing Page &amp; Documentation</h2>
-<pre><code>python build_dashboard.py
+<h2 id="build-outputs">5. Build All 4 Core Pages</h2>
+<pre><code>./start.sh --build-only --skip-data
+# or run individually:
+python build_dashboard.py
 python build_landing.py
-python build_docs.py</code></pre>
+python build_docs.py
+python build_playground.py</code></pre>
 <p>
-  Open <code>dist/index.html</code> (Landing Page), <code>dist/dashboard.html</code> (Risk KPI Dashboard),
-  or <code>dist/docs.html</code> (Knowledge Center) directly in your browser.
+  Open <code>dist/index.html</code> (Home), <code>dist/dashboard.html</code> (Risk KPI Dashboard),
+  <code>dist/docs.html</code> (Docs &amp; Methodology), or <code>dist/playground.html</code> (Playground)
+  directly in your browser, or run <code>./start.sh</code> to serve locally.
 </p>
 
 <h2 id="run-tests">6. Run Automated Tests</h2>
@@ -563,6 +642,138 @@ python build_docs.py</code></pre>
   No. rskd does not perform vulnerability scanning, live attack detection, or compliance auditing. It is a
   transparent reporting and quantification tool that visualizes risk and remediation data you provide.
 </p>
+""",
+                },
+            ],
+        },
+        {
+            "id": "interactive-engineering",
+            "title": "Methodology & Architecture",
+            "articles": [
+                {
+                    "id": "interactive-methodology",
+                    "title": "Interactive Risk Methodology",
+                    "summary": "Live 5x5 risk calculator, interactive 25-cell severity heatmap, inherent vs. residual comparison, and treatment lifecycle powered by kpis.py.",
+                    "related": ["risk-assessment", "risk-remediation", "security-kpis"],
+                    "body": f"""
+<h2 id="live-calculator">Interactive 5&times;5 Risk Calculator</h2>
+<p>Select <strong>Likelihood (1&ndash;5)</strong> and <strong>Impact (1&ndash;5)</strong> to compute the risk score and severity band using the exact thresholds from <code>kpis.risk_band()</code>.</p>
+<div class="m-calc-grid">
+  <div>
+    <div class="m-scale-group">
+      <div class="m-scale-label">Likelihood (1&ndash;5) <span id="likLabel">3 &middot; Possible</span></div>
+      <div class="m-scale-btns" id="likBtns" role="radiogroup" aria-label="Likelihood 1 to 5"></div>
+    </div>
+    <div class="m-scale-group" style="margin-bottom:0">
+      <div class="m-scale-label">Impact (1&ndash;5) <span id="impLabel">4 &middot; Major</span></div>
+      <div class="m-scale-btns" id="impBtns" role="radiogroup" aria-label="Impact 1 to 5"></div>
+    </div>
+  </div>
+  <div class="m-result-panel" aria-live="polite">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px">
+      <strong id="calcScore" style="font-size:36px;line-height:1">12</strong>
+      <span id="calcBand" class="sev-pill sev-Medium">Medium</span>
+    </div>
+    <div id="calcFormula" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--color-text-muted);margin-bottom:8px">Likelihood (3) &times; Impact (4) = 12 / 25</div>
+    <div class="m-meter-track"><div id="calcMeter" class="m-meter-fill fill-Medium" style="width:48%"></div></div>
+    <p id="calcExplain" style="margin:8px 0 0;font-size:13px"></p>
+  </div>
+</div>
+
+<h2 id="interactive-heatmap">Interactive 5&times;5 Severity Heatmap</h2>
+<p>Click any of the 25 combinations below to inspect its score, severity, and synchronize the calculator above.</p>
+<div id="matrixGrid" class="m-heat-grid" role="grid" aria-label="5 by 5 risk severity matrix"></div>
+<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--color-text-muted);margin:6px 0 12px">
+  <span>Likelihood (1&ndash;5) &rarr;</span><span>&uarr; Impact (1&ndash;5)</span>
+</div>
+<div id="cellDetail" class="callout" style="margin-top:8px"></div>
+
+<h2 id="inherent-vs-residual-cmp">Inherent vs. Residual Risk (Illustrative Scenarios)</h2>
+<div class="m-cmp-grid">
+  <div class="m-cmp-card">
+    <strong>Credential Stuffing on Customer Portal</strong>
+    <p style="font-size:12.5px;margin:4px 0 8px">Applied mitigation: MFA rollout &amp; conditional access (ISO 27001 A.5.17).</p>
+    <div style="font-size:12px">Inherent (L4 &times; I4): <strong>16 &middot; High</strong> &rarr; Residual (L2 &times; I3): <strong>6 &middot; Low</strong> (<strong>62.5% reduction</strong>)</div>
+  </div>
+  <div class="m-cmp-card">
+    <strong>Ransomware via Endpoint Compromise</strong>
+    <p style="font-size:12.5px;margin:4px 0 8px">Applied mitigation: EDR deployment &amp; immutable offline backups (A.8.7 / A.8.13).</p>
+    <div style="font-size:12px">Inherent (L4 &times; I5): <strong>20 &middot; High</strong> &rarr; Residual (L2 &times; I4): <strong>8 &middot; Medium</strong> (<strong>60.0% reduction</strong>)</div>
+  </div>
+</div>
+""",
+                },
+                {
+                    "id": "technical-architecture",
+                    "title": "Architecture & Engineering",
+                    "summary": "System architecture diagram, CSV-to-HTML pipeline, build-verified project tree, KPI engine, testing strategy, and planned future evolution.",
+                    "related": ["getting-started", "security-kpis", "introduction"],
+                    "body": """
+<h2 id="arch-overview">System Overview</h2>
+<p>Every component below exists in the repository &mdash; zero external APIs, databases, or runtime servers are required.</p>
+<div class="m-diagram-box">
+  <svg viewBox="0 0 920 240" role="img" aria-label="rskd system architecture diagram">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-primary)" />
+      </marker>
+    </defs>
+    <rect x="10" y="20" width="144" height="76" rx="8" fill="var(--color-surface-elevated)" stroke="var(--color-border-strong)" stroke-width="1.4"/>
+    <text x="82" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">Data Generation</text>
+    <text x="82" y="68" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">generate_data.py</text>
+
+    <line x1="154" y1="58" x2="188" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="192" y="20" width="144" height="76" rx="8" fill="var(--color-surface-elevated)" stroke="var(--color-border-strong)" stroke-width="1.4"/>
+    <text x="264" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">CSV Storage</text>
+    <text x="264" y="68" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">data/*.csv (4 files)</text>
+
+    <line x1="336" y1="58" x2="370" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="374" y="20" width="160" height="76" rx="8" fill="var(--color-accent-tint)" stroke="var(--color-primary)" stroke-width="1.6"/>
+    <text x="454" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">Python Processing</text>
+    <text x="454" y="68" text-anchor="middle" font-size="10.5" fill="var(--color-primary)">pandas + build_*.py</text>
+
+    <line x1="534" y1="58" x2="568" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="572" y="20" width="150" height="76" rx="8" fill="var(--color-surface-elevated)" stroke="var(--color-border-strong)" stroke-width="1.4"/>
+    <text x="647" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">Static HTML</text>
+    <text x="647" y="68" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">dist/ &amp; docs/ (4 pages)</text>
+
+    <line x1="722" y1="58" x2="756" y2="58" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="760" y="20" width="144" height="76" rx="8" fill="var(--color-secondary)" stroke="var(--color-border-strong)" stroke-width="1.4"/>
+    <text x="832" y="48" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-on-secondary)">Browser UI</text>
+    <text x="832" y="68" text-anchor="middle" font-size="10.5" fill="var(--color-on-secondary)">Chart.js 4.4.1 + CSS3</text>
+
+    <rect x="374" y="146" width="160" height="74" rx="8" fill="var(--color-accent-tint)" stroke="var(--color-primary)" stroke-width="1.6"/>
+    <text x="454" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">KPI Engine</text>
+    <text x="454" y="194" text-anchor="middle" font-size="10.5" fill="var(--color-primary)">kpis.py (pure rules)</text>
+    <line x1="454" y1="146" x2="454" y2="100" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+
+    <rect x="572" y="146" width="180" height="74" rx="8" fill="var(--color-surface-elevated)" stroke="var(--color-border-strong)" stroke-width="1.4"/>
+    <text x="662" y="174" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--color-text-primary)">Automated Testing</text>
+    <text x="662" y="194" text-anchor="middle" font-size="10.5" fill="var(--color-text-muted)">pytest (tests/) + ci.yml</text>
+    <line x1="572" y1="183" x2="538" y2="183" stroke="var(--color-primary)" stroke-width="2" marker-end="url(#arr)"/>
+  </svg>
+</div>
+
+<h2 id="arch-data-flow">Data Flow Pipeline</h2>
+<p><strong>Sample Data</strong> (<code>generate_data.py</code>) &rarr; <strong>CSV Files</strong> (<code>data/*.csv</code>) &rarr; <strong>Python Processing</strong> (<code>pandas</code> rolling windows &amp; aggregations) &rarr; <strong>KPI Calculations</strong> (<code>kpis.py</code>: <code>age_bucket()</code>, <code>risk_band()</code>, <code>tile_status()</code>) &rarr; <strong>HTML Dashboard &amp; Site</strong> (<code>dist/*.html</code>, <code>docs/*.html</code>).</p>
+
+<h2 id="arch-structure">Verified Project Structure</h2>
+<table>
+  <thead><tr><th>Path</th><th>Responsibility</th></tr></thead>
+  <tbody>__ARCH_PATH_ROWS__</tbody>
+</table>
+
+<h2 id="arch-testing">Testing Architecture</h2>
+<p>Run <code>python -m pytest tests/ -q</code> to validate KPI boundaries (<code>tests/test_kpis.py</code>), Home preview &amp; nav (<code>tests/test_landing.py</code>), Docs/Methodology/Architecture integrity (<code>tests/test_docs.py</code>), Playground scoring (<code>tests/test_playground.py</code>), and single-command startup (<code>tests/test_startup.py</code>).</p>
+
+<h2 id="arch-future">Future Architecture (Planned &mdash; Not Yet Implemented)</h2>
+<div class="callout">
+  <strong>Planned Evolution Only:</strong> None of the backend components below exist in the current static repository. They represent optional future scaling steps: <strong>REST API</strong> (reusing <code>kpis.py</code>), <strong>PostgreSQL</strong>, <strong>Authentication (OIDC/SSO)</strong>, <strong>Role-Based Access Control (RBAC)</strong>, <strong>Multi-User Editing</strong>, and <strong>Docker Deployment</strong>.
+</div>
 """,
                 },
             ],
