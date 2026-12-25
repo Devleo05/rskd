@@ -37,7 +37,11 @@ code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .f
 }
 
 /* Unified Top Navigation Bar (pixel-identical on Home, Dashboard, Docs, Playground) */
+header.site-topbar,
 .site-topbar {
+  display: block;
+  width: 100%;
+  margin: 0;
   position: sticky;
   top: 0;
   z-index: 60;
