@@ -28,7 +28,8 @@ SHARED_THEME_CSS = r"""
   --color-text-muted: #9ea690;
 }
 
-/* Unified Dashboard Typography across all pages */
+/* Unified Dashboard Typography & Overflow Guard across all pages */
+html, body { max-width: 100%; overflow-x: clip; }
 body { font-family: var(--font-sans); }
 h1, h2 { font-family: var(--font-serif); letter-spacing: -0.02em; }
 code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .fb-score {
@@ -131,6 +132,21 @@ header.site-topbar,
 .site-topbar #themeBtn:active {
   background: var(--color-secondary-hover);
   color: var(--color-on-secondary);
+}
+@media (max-width: 640px) {
+  .site-topbar-inner { padding: 8px 14px; gap: 8px 12px; }
+  .site-brand { order: 1; }
+  .site-topbar #menuToggle { order: 0; }
+  .site-topbar #themeBtn { order: 2; margin-left: auto; }
+  .site-nav-links {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 10px 16px;
+    justify-content: space-between;
+    border-top: 1px solid var(--color-border);
+    padding-top: 8px;
+  }
 }
 
 /* Unified Dashboard-style Clean Surfaces */

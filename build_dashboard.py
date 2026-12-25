@@ -353,11 +353,11 @@ h1 { font-size: 22px; margin: 0; }
 #themeBtn:active { background: var(--color-secondary-hover); color: var(--color-on-secondary); }
 #themeBtn:focus-visible, summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 h2 { font-size: 15px; margin: 26px 0 10px; }
-.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 16px 18px; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 16px 18px; min-width: 0; }
 .summary { font-size: 14.5px; color: var(--color-text-primary); }
 .summary b { color: var(--color-text-primary); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
-.tile { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+.tile { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
 .tile-label { color: var(--color-text-secondary); font-size: 12.5px; }
 .tile-value { font-size: 30px; font-weight: 600; margin: 2px 0; }
 .tile-delta { font-size: 12.5px; font-weight: 600; }
@@ -369,11 +369,11 @@ h2 { font-size: 15px; margin: 26px 0 10px; }
   vertical-align: 1px; margin-right: 2px; }
 .st-good .st-ic { background: var(--color-success-badge); } .st-warn .st-ic { background: var(--color-warning); color: var(--color-warning-ink); }
 .st-bad .st-ic { background: var(--color-critical); }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
 .chart-card h3, .card h3 { font-size: 13.5px; margin: 0 0 2px; }
 .chart-card .note, .card .note { color: var(--color-text-muted); font-size: 12px; margin: 0 0 10px; }
-.chart-box { position: relative; height: 240px; }
+.chart-box { position: relative; height: 240px; max-width: 100%; }
 /* heatmap */
 .heat { display: grid; grid-template-columns: auto repeat(5, 1fr); gap: 3px; }
 .heat .cell { aspect-ratio: 1.6; border-radius: 6px; display: flex; align-items: center;
@@ -393,11 +393,17 @@ tbody tr:hover { background: var(--color-surface-hover); }
 .s15, .s16, .s17, .s18, .s19, .s20, .s21, .s22, .s23, .s24, .s25 { color: var(--color-critical); }
 .s8, .s9, .s10, .s11, .s12, .s13, .s14 { color: var(--color-high); }
 .s1, .s2, .s3, .s4, .s5, .s6, .s7 { color: var(--color-success); }
-details.tbl { margin-top: 8px; }
+details.tbl { margin-top: 8px; overflow-x: auto; max-width: 100%; }
 details.tbl summary, details.reg summary { color: var(--color-text-secondary); font-size: 12.5px; cursor: pointer; }
 details.tbl summary:hover, details.reg summary:hover { color: var(--color-primary); }
 details.reg { margin-top: 14px; }
-details.reg .card-inner { overflow-x: auto; margin-top: 10px; }
+details.reg .card-inner { overflow-x: auto; margin-top: 10px; max-width: 100%; }
+@media (max-width: 600px) {
+  .wrap { padding: 18px 12px 48px; }
+  .card { padding: 14px; }
+  .tile-value { font-size: 26px; }
+  .heat .cell { font-size: 12.5px; }
+}
 footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
 __SHARED_THEME_CSS__
 </style>
@@ -519,8 +525,9 @@ function renderHeat() {
           items.slice(0, 6).forEach(t => { const d = document.createElement('div'); d.textContent = t; tip.appendChild(d); });
           if (items.length > 6) { const d = document.createElement('div'); d.textContent = `… and ${items.length-6} more`; tip.appendChild(d); }
           tip.style.display = 'block';
-          tip.style.left = Math.min(e.clientX + 14, innerWidth - 320) + 'px';
-          tip.style.top = (e.clientY + 14) + 'px';
+          const tw = tip.offsetWidth || 260;
+          tip.style.left = Math.max(10, Math.min(e.clientX + 14, innerWidth - tw - 10)) + 'px';
+          tip.style.top = Math.max(10, Math.min(e.clientY + 14, innerHeight - (tip.offsetHeight || 120) - 10)) + 'px';
         });
         cell.addEventListener('pointerleave', () => tip.style.display = 'none');
       }

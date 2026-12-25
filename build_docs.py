@@ -410,6 +410,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   margin: 12px 0 18px;
   font-size: 13px;
 }
+@media (max-width: 720px) {
+  .article-body table { display: block; overflow-x: auto; max-width: 100%; }
+}
 .article-body th {
   text-align: left;
   color: var(--color-text-primary);
@@ -578,14 +581,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .toc { display: none; }
 }
 @media (max-width: 820px) {
-  .m-calc-grid, .m-cmp-grid { grid-template-columns: 1fr; }
+  .m-calc-grid, .m-cmp-grid { grid-template-columns: minmax(0, 1fr); }
   #menuToggle { display: inline-block; }
-  .docs-shell { grid-template-columns: 1fr; padding: 16px 14px 48px; }
-  .sidebar { position: static; max-height: none; display: none; }
+  .docs-shell { grid-template-columns: minmax(0, 1fr); padding: 16px 14px 48px; }
+  .sidebar { position: static; max-height: none; display: none; min-width: 0; }
   .sidebar.open { display: block; }
-  .article-wrap { padding: 20px 18px 24px; }
+  .article-wrap { padding: 18px 16px 24px; }
   .pager { grid-template-columns: 1fr; }
   .pager-next { text-align: left; }
+}
+@media (max-width: 480px) {
+  .h-cell { font-size: 12px; }
+  .h-cell small { display: none; }
 }
 __SHARED_THEME_CSS__
 </style>

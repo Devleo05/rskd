@@ -196,11 +196,11 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .progress-fill { height: 100%; background: var(--color-primary); width: 0%; transition: width 0.25s ease; }
 
 /* Exercise Hub Grid */
-.ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .ex-card {
   background: var(--color-surface); border: 1px solid var(--color-border);
   border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease; min-width: 0;
 }
 .ex-card:hover { border-color: var(--color-primary); }
 .ex-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -264,10 +264,12 @@ select {
 .email-head {
   background: var(--color-surface-elevated); padding: 10px 14px;
   border-bottom: 1px solid var(--color-border); font-size: 12.5px; color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 .email-head div { margin-bottom: 2px; }
 .email-body {
   padding: 12px 14px; white-space: pre-wrap; font-size: 13.5px; color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 .check-list { display: flex; flex-direction: column; gap: 7px; }
 .check-item {
@@ -316,8 +318,14 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
 .footer-inner a { text-decoration: none; color: var(--color-text-secondary); margin-left: 14px; }
 .footer-inner a:hover { color: var(--color-primary); }
 
-@media (max-width: 960px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .ex-grid { grid-template-columns: 1fr; } .ws-card { padding: 16px; } }
+@media (max-width: 960px) { .ex-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .wrap { padding: 20px 14px 48px; }
+  .progress-card { min-width: 0; width: 100%; }
+  .ex-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-card { padding: 16px; }
+  .controls-row { grid-template-columns: minmax(0, 1fr); }
+}
 __SHARED_THEME_CSS__
 </style>
 </head>
