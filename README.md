@@ -34,8 +34,20 @@ Every chart has a "view data as table" fallback, light/dark theme, and hover too
 
 ## Quick start
 
+Run the entire project (environment setup, data generation, all pages, tests, and local preview server) in a single command:
+
 ```bash
-pip install pandas
+./start.sh
+# or cross-platform:
+python3 run.py
+```
+
+Useful flags: `python3 run.py --build-only` (build + test without starting a server), `--skip-data` (keep your own CSVs in `data/`), `--port 8080`, `--no-open`.
+
+Manual step-by-step commands:
+
+```bash
+pip install -r requirements.txt
 python generate_data.py     # writes synthetic demo data to data/*.csv
 python build_dashboard.py   # writes dist/dashboard.html
 ```
