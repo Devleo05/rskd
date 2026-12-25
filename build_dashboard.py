@@ -462,7 +462,7 @@ footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
 </details>
 
 <footer>Methodology: 5×5 scoring aligned to ISO 27005 / NIST SP 800-30 · data is synthetic demo data ·
-built with Python + Chart.js · <span id="src">github.com/fsn4k3/risk-kpi-dashboard</span></footer>
+built with Python + Chart.js · <span id="src">github.com/Devleo05/rskd</span></footer>
 </div>
 
 <div id="heatTip"></div>
