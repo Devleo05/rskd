@@ -272,7 +272,8 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--color-primary);
 
 /* 1. Hero */
 .hero { padding: 44px 0 40px; border-bottom: 1px solid var(--color-border); }
-.hero-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 32px; align-items: center; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 32px; align-items: center; }
+.hero-grid > * { min-width: 0; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
   background: var(--color-accent-tint); color: var(--color-primary); border: 1px solid var(--color-border);
@@ -347,10 +348,10 @@ section { padding: 36px 0; border-bottom: 1px solid var(--color-border); }
 .sec-row span { font-size: 13px; color: var(--color-text-muted); }
 
 /* 2. Visual Capabilities Bento */
-.bento { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .b-card {
   background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px;
-  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
 }
 .b-visual {
   height: 58px; border-radius: 8px; background: var(--color-background);
@@ -369,8 +370,8 @@ section { padding: 36px 0; border-bottom: 1px solid var(--color-border); }
 .pipe-card svg { width: 100%; min-width: 680px; height: auto; display: block; }
 
 /* 4. Standards & Stack Strip */
-.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 18px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 18px; min-width: 0; }
 .card h3 { font-size: 14.5px; margin: 0 0 10px; display: flex; align-items: center; gap: 7px; }
 .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
 .pill {
@@ -380,13 +381,13 @@ section { padding: 36px 0; border-bottom: 1px solid var(--color-border); }
 .pill-accent { background: var(--color-accent-tint); color: var(--color-primary); }
 .mini-note { margin: 0; font-size: 12.5px; color: var(--color-text-muted); }
 .cmd-chip {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 4px;
+  display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; margin-top: 4px; max-width: 100%;
   padding: 5px 10px; border-radius: 6px; background: var(--color-background);
   border: 1px solid var(--color-border); font-family: var(--font-mono); font-size: 12px; color: var(--color-text-primary);
 }
 
 /* 5. Explore Hub */
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .hub-card {
   display: flex; flex-direction: column; gap: 6px; text-decoration: none;
   background: var(--color-surface); border: 1px solid var(--color-border);
@@ -405,11 +406,16 @@ footer { padding: 26px 0 38px; color: var(--color-text-muted); font-size: 12.5px
 .footer-links a:hover { color: var(--color-primary); }
 
 @media (max-width: 960px) {
-  .hero-grid, .grid-2 { grid-template-columns: 1fr; }
-  .bento, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .hero-grid, .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .bento, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
-  .bento, .grid-3 { grid-template-columns: 1fr; }
+  .wrap { padding: 0 14px; }
+  .hero { padding: 28px 0; }
+  .bento, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) {
+  .p-tiles { grid-template-columns: 1fr; }
 }
 __SHARED_THEME_CSS__
 </style>
