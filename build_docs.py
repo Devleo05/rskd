@@ -6,9 +6,8 @@ import json
 from pathlib import Path
 
 from docs_content import REPO_URL, build_matrix_model, get_doc_groups, verify_documented_paths
-from site_icons import icon
-from site_nav import PRE_PAINT_THEME_SCRIPT, render_nav_links, render_theme_button, render_theme_toggle_js
-from site_theme import AMBIENT_GRID_HTML, EDITORIAL_SURFACES_CSS, FONT_LINKS_HTML, SHARED_THEME_CSS
+from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_toggle_js, render_topbar
+from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -589,25 +588,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   .pager-next { text-align: left; }
 }
 __SHARED_THEME_CSS__
-__EDITORIAL_CSS__
 </style>
 </head>
 <body>
-__AMBIENT_GRID__
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <button id="menuToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="docSidebar">Menu</button>
-    <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">r</span>
-      <span>rskd Docs</span>
-    </a>
-    <nav class="top-links" aria-label="Site navigation">
-      __NAV_LINKS__
-    </nav>
-    __THEME_BTN__
-  </div>
-</header>
+__TOPBAR__
 
 <div class="docs-shell">
   <aside id="docSidebar" class="sidebar" aria-label="Documentation navigation">
@@ -920,15 +905,13 @@ def build():
             if "__ARCH_PATH_ROWS__" in a["body"]:
                 a["body"] = a["body"].replace("__ARCH_PATH_ROWS__", path_rows)
     matrix_model = build_matrix_model()
+    menu_btn = '<button id="menuToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="docSidebar">Menu</button>\n'
     html = (
         HTML_TEMPLATE
         .replace("__FONT_LINKS__", FONT_LINKS_HTML)
         .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
         .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
-        .replace("__EDITORIAL_CSS__", EDITORIAL_SURFACES_CSS)
-        .replace("__AMBIENT_GRID__", AMBIENT_GRID_HTML)
-        .replace("__THEME_BTN__", render_theme_button("top-btn"))
-        .replace("__NAV_LINKS__", render_nav_links("./docs.html"))
+        .replace("__TOPBAR__", render_topbar("./docs.html", left_extra=menu_btn))
         .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js())
         .replace("__GROUPS_JSON__", json.dumps(groups))
         .replace("__MATRIX_JSON__", json.dumps(matrix_model))

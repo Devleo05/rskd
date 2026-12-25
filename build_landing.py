@@ -16,11 +16,10 @@ from site_nav import (
     ISSUES_URL,
     PRE_PAINT_THEME_SCRIPT,
     REPO_URL,
-    render_nav_links,
-    render_theme_button,
     render_theme_toggle_js,
+    render_topbar,
 )
-from site_theme import AMBIENT_GRID_HTML, EDITORIAL_SURFACES_CSS, FONT_LINKS_HTML, SHARED_THEME_CSS
+from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -720,26 +719,11 @@ footer {
   .nav-links { width: 100%; margin-left: 0; gap: 12px; }
 }
 __SHARED_THEME_CSS__
-__EDITORIAL_CSS__
 </style>
 </head>
 <body>
-__AMBIENT_GRID__
 
-<nav class="nav" aria-label="Primary navigation">
-  <div class="nav-inner">
-    <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">r</span>
-      <span>rskd</span>
-    </a>
-    <div class="nav-links">
-      __NAV_LINKS__
-    </div>
-    <div class="nav-actions">
-      __THEME_BTN__
-    </div>
-  </div>
-</nav>
+__TOPBAR__
 
 <main id="top">
   <!-- 1. Hero section -->
@@ -1070,10 +1054,7 @@ def build():
         .replace("__FONT_LINKS__", FONT_LINKS_HTML)
         .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
         .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
-        .replace("__EDITORIAL_CSS__", EDITORIAL_SURFACES_CSS)
-        .replace("__AMBIENT_GRID__", AMBIENT_GRID_HTML)
-        .replace("__THEME_BTN__", render_theme_button())
-        .replace("__NAV_LINKS__", render_nav_links("./index.html"))
+        .replace("__TOPBAR__", render_topbar("./index.html"))
         .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js())
         .replace("__IC_SHIELD__", icon("shield", 15))
         .replace("__IC_DASH__", icon("dashboard", 15))

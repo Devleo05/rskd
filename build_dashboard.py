@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 from kpis import AGE_BUCKETS, TARGETS, age_bucket, tile_status
-from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_button, render_theme_toggle_js
+from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_toggle_js, render_topbar
 from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
@@ -400,17 +400,14 @@ details.reg { margin-top: 14px; }
 details.reg .card-inner { overflow-x: auto; margin-top: 10px; }
 footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
 __SHARED_THEME_CSS__
-body { font-family: var(--font-sans); }
-h1, h2 { font-family: var(--font-serif); }
-.tile-value, td { font-family: var(--font-mono); }
 </style>
 </head>
 <body>
+__TOPBAR__
 <div class="wrap">
 <header>
   <h1>Security Risk &amp; KPI Dashboard</h1>
   <span class="sub">Example Corp · reporting period Nov 2025 – Oct 2026 · generated __TODAY__</span>
-  __THEME_BTN__
 </header>
 
 <h2>Executive summary</h2>
@@ -648,7 +645,7 @@ html = (HTML
     .replace("__FONT_LINKS__", FONT_LINKS_HTML)
     .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
     .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
-    .replace("__THEME_BTN__", render_theme_button())
+    .replace("__TOPBAR__", render_topbar("./dashboard.html"))
     .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js("renderAll();"))
     .replace("__CHARTJS__", chartjs)
     .replace("__PAYLOAD__", json.dumps(payload))

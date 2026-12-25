@@ -21,22 +21,20 @@ def test_svg_icons_are_zero_dep_stroke_currentcolor():
         icon("does-not-exist")
 
 
-def test_all_four_pages_have_pre_paint_and_view_transition():
+def test_all_four_pages_share_dashboard_ui_and_cross_page_nav():
     for folder in (Path("dist"), Path("docs")):
         for page in ("index.html", "dashboard.html", "docs.html", "playground.html"):
             html = (folder / page).read_text()
+            # Unified Dashboard typography & theme switcher
             assert "localStorage.getItem('rskd-theme')" in html
             assert "startViewTransition" in html
             assert "Fraunces" in html
             assert "Space Grotesk" in html
             assert "IBM Plex Mono" in html
             assert 'viewBox="0 0 24 24"' in html
-
-
-def test_editorial_pages_have_ambient_grid_and_hard_shadows():
-    for folder in (Path("dist"), Path("docs")):
-        for page in ("index.html", "docs.html", "playground.html"):
-            html = (folder / page).read_text()
-            assert 'class="ambient-grid"' in html
-            assert "4px 4px 0 var(--color-edge)" in html
-            assert "2px 2px 0 var(--color-edge)" in html
+            # Identical cross-page topbar on all 4 pages (including dashboard.html)
+            assert 'class="site-topbar"' in html
+            assert 'href="./index.html"' in html
+            assert 'href="./dashboard.html"' in html
+            assert 'href="./docs.html"' in html
+            assert 'href="./playground.html"' in html
