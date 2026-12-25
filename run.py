@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single-command automated startup launcher for RiskOps.
+"""Single-command automated startup launcher for rskd.
 
 Bootstraps the virtual environment and dependencies (if needed), generates
 sample data, builds all 7 static pages into dist/ and docs/, runs pytest,
@@ -83,7 +83,7 @@ def serve_dist(port: int, open_browser: bool) -> None:
     base_url = f"http://{host}:{chosen_port}"
 
     print("\n" + "=" * 60)
-    print("RiskOps is ready!")
+    print("rskd is ready!")
     print(f"  Landing Page  : {base_url}/index.html")
     print(f"  KPI Dashboard : {base_url}/dashboard.html")
     print(f"  Documentation : {base_url}/docs.html")
@@ -109,7 +109,7 @@ def serve_dist(port: int, open_browser: bool) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build, test, and run RiskOps in one command.")
+    parser = argparse.ArgumentParser(description="Build, test, and run rskd in one command.")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")), help="Local server port (default: 8000)")
     parser.add_argument("--build-only", action="store_true", help="Run pipeline and exit without starting the HTTP server")
     parser.add_argument("--no-open", action="store_true", help="Start the server without opening a browser tab")

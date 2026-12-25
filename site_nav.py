@@ -1,4 +1,4 @@
-"""Shared navigation structure and repository metadata for all RiskOps static pages.
+"""Shared navigation structure and repository metadata for all rskd static pages.
 
 Single source of truth so navigation links are never duplicated across builders.
 """

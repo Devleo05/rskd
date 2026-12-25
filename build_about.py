@@ -28,8 +28,8 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About – RiskOps Cybersecurity Risk Intelligence</title>
-<meta name="description" content="About RiskOps: project motivation, objectives, implemented capabilities, technology stack, development stages, and maintainer information.">
+<title>About – rskd Cybersecurity Risk Intelligence</title>
+<meta name="description" content="About rskd: project motivation, objectives, implemented capabilities, technology stack, development stages, and maintainer information.">
 <style>
 :root {
   color-scheme: light;
@@ -251,8 +251,8 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RiskOps</span>
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>rskd</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
       __NAV_LINKS__
@@ -265,9 +265,9 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
   <!-- 1. Project Introduction -->
   <div class="hero">
     <span class="eyebrow">Open-Source Cybersecurity &amp; GRC Project</span>
-    <h1>About RiskOps</h1>
+    <h1>About rskd</h1>
     <p>
-      RiskOps (<code>risk-kpi-dashboard</code>) is a transparent, file-based cybersecurity risk register
+      rskd (<code>risk-kpi-dashboard</code>) is a transparent, file-based cybersecurity risk register
       and KPI reporting platform built to make security risk quantification, remediation tracking, and
       executive reporting accessible without heavy GRC platform overhead.
     </p>
@@ -281,7 +281,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
       commercial GRC suites can be costly and opaque for small teams and learners.
     </p>
     <p>
-      RiskOps addresses this gap by combining plain-text CSV data schemas, a centralized unit-tested Python
+      rskd addresses this gap by combining plain-text CSV data schemas, a centralized unit-tested Python
       KPI engine (<code>kpis.py</code>), and self-contained HTML visualizations. It is built for
       <strong>security analysts</strong>, <strong>GRC practitioners</strong>, and <strong>cybersecurity learners</strong>
       who want an inspectable, reproducible risk and metrics workflow.
@@ -387,7 +387,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 
 <footer>
   <div class="wrap footer-row">
-    <span>RiskOps · Built with Python, pandas &amp; Chart.js</span>
+    <span>rskd · Built with Python, pandas &amp; Chart.js</span>
     <div>
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>

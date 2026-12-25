@@ -24,7 +24,7 @@ def test_about_page_build_and_sections():
     for path in (Path("dist/about.html"), Path("docs/about.html")):
         assert path.exists() and path.stat().st_size > 0
         html = path.read_text()
-        assert "About RiskOps" in html
+        assert "About rskd" in html
         assert "Project Introduction" in html
         assert "Project Objectives" in html
         assert "Available Functionality" in html

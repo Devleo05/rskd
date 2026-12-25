@@ -22,7 +22,7 @@ def test_landing_page_build_and_links():
     for path in (Path("dist/index.html"), Path("docs/index.html")):
         assert path.exists() and path.stat().st_size > 0
         html = path.read_text()
-        assert "RiskOps – Cybersecurity Risk Intelligence" in html
+        assert "rskd – Cybersecurity Risk Intelligence" in html
         assert "Identify risks. Quantify threats. Strengthen security." in html
         assert 'href="./dashboard.html"' in html
         assert 'href="./docs.html"' in html

@@ -19,7 +19,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cybersecurity Playground – RiskOps</title>
+<title>Cybersecurity Playground – rskd</title>
 <meta name="description" content="Interactive cybersecurity learning playground: risk identification, 5x5 risk assessment challenge, phishing awareness, incident classification, and RBAC least-privilege scenarios.">
 <style>
 :root {
@@ -321,8 +321,8 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RiskOps</span>
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>rskd</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
       __NAV_LINKS__
@@ -375,7 +375,7 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
 
 <footer>
   <div class="footer-inner">
-    <span>RiskOps Playground · All scenarios are fictional and safe (no external phishing or credential collection)</span>
+    <span>rskd Playground · All scenarios are fictional and safe (no external phishing or credential collection)</span>
     <div>
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>

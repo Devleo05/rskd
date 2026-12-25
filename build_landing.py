@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the RiskOps cybersecurity product landing page (dist/index.html and docs/index.html).
+"""Render the rskd cybersecurity product landing page (dist/index.html and docs/index.html).
 
 Reads live summary metrics and the 5x5 residual risk heatmap from data/*.csv and kpis.py
 so the product preview reflects real repository data rather than hardcoded values.
@@ -114,8 +114,8 @@ HTML_TEMPLATE = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RiskOps – Cybersecurity Risk Intelligence</title>
-<meta name="description" content="Identify risks, quantify threats, and monitor security KPIs with RiskOps — a transparent, file-based cybersecurity risk register and KPI intelligence platform.">
+<title>rskd – Cybersecurity Risk Intelligence</title>
+<meta name="description" content="Identify risks, quantify threats, and monitor security KPIs with rskd — a transparent, file-based cybersecurity risk register and KPI intelligence platform.">
 <style>
 :root {
   color-scheme: light;
@@ -704,8 +704,8 @@ footer {
 <nav class="nav" aria-label="Primary navigation">
   <div class="nav-inner">
     <a class="brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RiskOps</span>
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>rskd</span>
     </a>
     <div class="nav-links">
       <a href="#about">About</a>
@@ -732,7 +732,7 @@ footer {
     <div class="wrap hero-grid">
       <div>
         <span class="eyebrow">Cybersecurity GRC · Risk &amp; KPI Intelligence</span>
-        <h1>RiskOps – Cybersecurity Risk Intelligence</h1>
+        <h1>rskd – Cybersecurity Risk Intelligence</h1>
         <p class="tagline">Identify risks. Quantify threats. Strengthen security.</p>
         <p class="hero-desc">
           A transparent, file-based cyber risk register and security metrics platform that turns raw findings,
@@ -782,7 +782,7 @@ footer {
       <div class="section-head">
         <h2>About the platform</h2>
         <p>
-          RiskOps helps security analysts, GRC teams, and cybersecurity learners run a disciplined risk
+          rskd helps security analysts, GRC teams, and cybersecurity learners run a disciplined risk
           management and metrics program using plain CSV files and reproducible Python calculations.
         </p>
       </div>
@@ -872,7 +872,7 @@ footer {
     <div class="wrap">
       <div class="section-head">
         <h2>Frameworks and standards</h2>
-        <p>RiskOps aligns its risk scoring structure, control references, and reporting cadence with widely adopted cybersecurity and GRC frameworks.</p>
+        <p>rskd aligns its risk scoring structure, control references, and reporting cadence with widely adopted cybersecurity and GRC frameworks.</p>
       </div>
       <div class="grid-3">
         <div class="card">
@@ -889,7 +889,7 @@ footer {
         </div>
       </div>
       <div class="disclaimer">
-        <strong>Alignment notice:</strong> RiskOps maps concepts, scoring scales, and control references to ISO/IEC 27001,
+        <strong>Alignment notice:</strong> rskd maps concepts, scoring scales, and control references to ISO/IEC 27001,
         NIST CSF / SP 800-30, and COBIT for structured reporting and learning. It does not claim formal certification
         or full regulatory compliance.
       </div>
@@ -1000,9 +1000,9 @@ footer {
 <footer>
   <div class="wrap footer-grid">
     <div>
-      <strong style="color:var(--color-text-primary)">RiskOps – Cybersecurity Risk Intelligence</strong>
+      <strong style="color:var(--color-text-primary)">rskd – Cybersecurity Risk Intelligence</strong>
       <div style="margin-top:4px">File-based cyber risk register &amp; security KPI dashboard · Demo data is synthetic</div>
-      <div style="margin-top:4px">&copy; 2026 RiskOps Contributors.</div>
+      <div style="margin-top:4px">&copy; 2026 rskd Contributors.</div>
     </div>
     <div class="footer-links" aria-label="Footer navigation">
       <a href="./dashboard.html">Dashboard</a>

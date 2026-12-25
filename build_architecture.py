@@ -19,7 +19,7 @@ DOCUMENTED_PATHS = [
     ("generate_data.py", "Deterministic synthetic data seeder (seed 20261108) writing 12 months of CSV datasets into data/."),
     ("kpis.py", "Shared KPI rules engine: SLA_DAYS, AGE_BUCKETS, TARGETS, age_bucket(), risk_band(), and tile_status()."),
     ("build_dashboard.py", "Loads data/*.csv with pandas, computes rolling KPIs and heatmap counts, inlines Chart.js, and writes dist/dashboard.html."),
-    ("build_landing.py", "Builds the RiskOps product landing page (dist/index.html, docs/index.html) with live CSV preview metrics."),
+    ("build_landing.py", "Builds the rskd product landing page (dist/index.html, docs/index.html) with live CSV preview metrics."),
     ("build_docs.py", "Builds the interactive Cybersecurity Knowledge Center (dist/docs.html, docs/docs.html) from docs_content.py."),
     ("build_methodology.py", "Builds the Interactive Risk Methodology page (dist/methodology.html, docs/methodology.html) using kpis.risk_band()."),
     ("build_architecture.py", "Builds this Technical Architecture & Engineering page (dist/architecture.html, docs/architecture.html)."),
@@ -46,8 +46,8 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Architecture &amp; Engineering – RiskOps</title>
-<meta name="description" content="Technical architecture of RiskOps: system overview, CSV-to-HTML data pipeline, verified project structure, KPI calculation engine, technology stack, pytest testing architecture, and planned future evolution.">
+<title>Architecture &amp; Engineering – rskd</title>
+<meta name="description" content="Technical architecture of rskd: system overview, CSV-to-HTML data pipeline, verified project structure, KPI calculation engine, technology stack, pytest testing architecture, and planned future evolution.">
 <style>
 :root {
   color-scheme: light;
@@ -311,8 +311,8 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">R</span>
-      <span>RiskOps</span>
+      <span class="brand-mark" aria-hidden="true">r</span>
+      <span>rskd</span>
     </a>
     <nav class="top-links" aria-label="Primary navigation">
       __NAV_LINKS__
@@ -327,7 +327,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
       <span class="eyebrow">Static Python Pipeline · Zero External Runtime Dependencies</span>
       <h1>Technical Architecture &amp; Engineering</h1>
       <p>
-        How RiskOps is structured, how CSV security records flow through Python processing and unit-tested
+        How rskd is structured, how CSV security records flow through Python processing and unit-tested
         KPI rules into self-contained HTML visualizations, and how the architecture can evolve cleanly over time.
       </p>
       <nav class="subnav" aria-label="Architecture sections">
@@ -350,7 +350,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
         <p>Every block below represents an actual component present in this repository — no external APIs, databases, or background servers are required.</p>
       </div>
       <div class="diagram-box">
-        <svg viewBox="0 0 960 280" role="img" aria-label="RiskOps system architecture diagram showing Data Generation, CSV Storage, Python Processing, KPI Calculations, Static HTML Builders, HTML Visualization, and Automated Testing">
+        <svg viewBox="0 0 960 280" role="img" aria-label="rskd system architecture diagram showing Data Generation, CSV Storage, Python Processing, KPI Calculations, Static HTML Builders, HTML Visualization, and Automated Testing">
           <defs>
             <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--color-primary)" />
@@ -595,7 +595,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
     <div class="wrap">
       <div class="sec-head">
         <h2>7. Future Architecture <span class="badge badge-planned" style="margin-left:8px;vertical-align:middle">Planned — Not Yet Implemented</span></h2>
-        <p>How RiskOps can scale from a static file-based tool into a multi-user enterprise platform without rewriting core KPI rules.</p>
+        <p>How rskd can scale from a static file-based tool into a multi-user enterprise platform without rewriting core KPI rules.</p>
       </div>
       <div class="planned-banner">
         <strong>Important distinction:</strong> None of the components below exist in the current repository. They represent a planned future evolution path once multi-user live workflows are required.
@@ -632,7 +632,7 @@ footer { padding: 28px 0 40px; color: var(--color-text-muted); font-size: 13px; 
 
 <footer>
   <div class="wrap footer-row">
-    <span>RiskOps · Technical Architecture &amp; Engineering · Verified against repository source files</span>
+    <span>rskd · Technical Architecture &amp; Engineering · Verified against repository source files</span>
     <div>
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
