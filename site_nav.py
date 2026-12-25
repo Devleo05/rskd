@@ -1,4 +1,5 @@
-"""Shared 4-page navigation, repository metadata, and theme persistence for rskd."""
+"""Shared 4-page navigation, pre-paint theme script, and circular view-transition toggle for rskd."""
+from site_icons import icon
 
 REPO_URL = "https://github.com/Devleo05/rskd"
 ISSUES_URL = f"{REPO_URL}/issues"
@@ -10,24 +11,63 @@ NAV_ITEMS = [
     ("Playground", "./playground.html"),
 ]
 
-THEME_INIT_JS = """(function(){
+# Inline pre-paint script placed inside <head> on all 4 pages to prevent FOUC
+PRE_PAINT_THEME_SCRIPT = """<script>
+(function(){
   try {
-    const saved = localStorage.getItem('rskd-theme');
-    if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    var saved = localStorage.getItem('rskd-theme');
+    if (saved === 'light' || saved === 'dark') {
+      document.documentElement.dataset.theme = saved;
+    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.dataset.theme = 'dark';
+    }
   } catch (e) {}
-})();"""
+})();
+</script>"""
 
-THEME_TOGGLE_JS = """const root = document.documentElement;
-try {
-  const saved = localStorage.getItem('rskd-theme');
-  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-} catch (e) {}
-document.getElementById('themeBtn').addEventListener('click', () => {
+
+def render_theme_button(extra_class: str = "") -> str:
+    """Render the theme toggle button with crisp inline SVG sun/moon icons."""
+    cls_attr = f' class="{extra_class}"' if extra_class else ""
+    return (
+        f'<button id="themeBtn"{cls_attr} type="button" aria-label="Toggle color theme">'
+        f'<span class="theme-ic-sun">{icon("sun", 15)}</span>'
+        f'<span class="theme-ic-moon">{icon("moon", 15)}</span>'
+        f'<span>Theme</span></button>'
+    )
+
+
+def render_theme_toggle_js(on_change: str = "") -> str:
+    """Render theme switcher JS with circular document.startViewTransition reveal
+    and reduced-motion / unsupported-browser fallback.
+    """
+    cb = f"\n  {on_change}" if on_change else ""
+    return f"""const root = document.documentElement;
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(next) {{
+  root.dataset.theme = next;
+  try {{ localStorage.setItem('rskd-theme', next); }} catch (e) {{}}{cb}
+}}
+themeBtn.addEventListener('click', (e) => {{
   const dark = getComputedStyle(root).colorScheme.includes('dark');
   const next = dark ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('rskd-theme', next); } catch (e) {}
-});"""
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduced) {{
+    applyTheme(next);
+    return;
+  }}
+  const rect = themeBtn.getBoundingClientRect();
+  const x = (e && e.clientX) ? e.clientX : rect.left + rect.width / 2;
+  const y = (e && e.clientY) ? e.clientY : rect.top + rect.height / 2;
+  const endRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const transition = document.startViewTransition(() => applyTheme(next));
+  transition.ready.then(() => {{
+    document.documentElement.animate(
+      {{ clipPath: [`circle(0px at ${{x}}px ${{y}}px)`, `circle(${{endRadius}}px at ${{x}}px ${{y}}px)`] }},
+      {{ duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }}
+    );
+  }}).catch(() => {{}});
+}});"""
 
 
 def render_nav_links(active_href: str) -> str:

@@ -35,7 +35,9 @@ BAND_GUIDANCE = {
 DOCUMENTED_PATHS = [
     ("generate_data.py", "Deterministic synthetic data seeder (seed 20261108) writing 12 months of CSV datasets into data/."),
     ("kpis.py", "Shared KPI rules engine: SLA_DAYS, AGE_BUCKETS, TARGETS, age_bucket(), risk_band(), and tile_status()."),
-    ("site_nav.py", "Single source of truth for the 4-page navigation bar, repository metadata, and localStorage theme sync."),
+    ("site_nav.py", "Single source of truth for the 4-page navigation bar, pre-paint theme script, and circular view-transition toggle."),
+    ("site_theme.py", "Centralized editorial neo-brutalist design tokens, Fraunces/Space Grotesk/IBM Plex Mono typography, and ambient lattice CSS."),
+    ("site_icons.py", "Zero-dependency 24x24 stroke inline SVG icon library inheriting currentColor."),
     ("build_dashboard.py", "Loads data/*.csv with pandas, computes rolling KPIs and heatmap counts, inlines Chart.js, and writes dist/dashboard.html."),
     ("build_landing.py", "Builds the unified Home page (dist/index.html, docs/index.html) with live CSV preview, overview, and maintainer info."),
     ("docs_content.py", "Structured documentation articles, 5×5 methodology model, and verified architecture metadata."),

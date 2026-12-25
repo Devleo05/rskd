@@ -6,7 +6,9 @@ import json
 from pathlib import Path
 
 from playground_scenarios import get_playground_payload
-from site_nav import THEME_TOGGLE_JS, render_nav_links
+from site_icons import icon
+from site_nav import PRE_PAINT_THEME_SCRIPT, render_nav_links, render_theme_button, render_theme_toggle_js
+from site_theme import AMBIENT_GRID_HTML, EDITORIAL_SURFACES_CSS, FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -21,6 +23,8 @@ HTML_TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cybersecurity Playground – rskd</title>
 <meta name="description" content="Interactive cybersecurity learning playground: risk identification, 5x5 risk assessment challenge, phishing awareness, incident classification, and RBAC least-privilege scenarios.">
+__FONT_LINKS__
+__PRE_PAINT__
 <style>
 :root {
   color-scheme: light;
@@ -314,9 +318,12 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
 
 @media (max-width: 960px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .ex-grid { grid-template-columns: 1fr; } .ws-card { padding: 16px; } }
+__SHARED_THEME_CSS__
+__EDITORIAL_CSS__
 </style>
 </head>
 <body>
+__AMBIENT_GRID__
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -327,7 +334,7 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
     <nav class="top-links" aria-label="Primary navigation">
       __NAV_LINKS__
     </nav>
-    <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
+    __THEME_BTN__
   </div>
 </header>
 
@@ -336,7 +343,7 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
   <section id="hubView">
     <div class="hub-head">
       <div>
-        <span class="eyebrow">Hands-On Learning · Safe Fictional Scenarios</span>
+        <span class="eyebrow">__IC_PLAY__ Hands-On Learning · Safe Fictional Scenarios</span>
         <h1>Interactive Cybersecurity Playground</h1>
         <p>
           Practice identifying risks, scoring 5×5 likelihood and impact, spotting phishing indicators,
@@ -679,8 +686,15 @@ def build():
     payload = get_playground_payload()
     html = (
         HTML_TEMPLATE
+        .replace("__FONT_LINKS__", FONT_LINKS_HTML)
+        .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
+        .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
+        .replace("__EDITORIAL_CSS__", EDITORIAL_SURFACES_CSS)
+        .replace("__AMBIENT_GRID__", AMBIENT_GRID_HTML)
+        .replace("__THEME_BTN__", render_theme_button())
+        .replace("__IC_PLAY__", icon("playground", 14))
         .replace("__NAV_LINKS__", render_nav_links("./playground.html"))
-        .replace("__THEME_TOGGLE_JS__", THEME_TOGGLE_JS)
+        .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js())
         .replace("__PAYLOAD_JSON__", json.dumps(payload))
     )
     (DIST / "playground.html").write_text(html)

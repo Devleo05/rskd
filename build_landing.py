@@ -11,7 +11,16 @@ import shutil
 import pandas as pd
 
 from kpis import SLA_DAYS, TARGETS, tile_status
-from site_nav import ISSUES_URL, REPO_URL, THEME_TOGGLE_JS, render_nav_links
+from site_icons import icon
+from site_nav import (
+    ISSUES_URL,
+    PRE_PAINT_THEME_SCRIPT,
+    REPO_URL,
+    render_nav_links,
+    render_theme_button,
+    render_theme_toggle_js,
+)
+from site_theme import AMBIENT_GRID_HTML, EDITORIAL_SURFACES_CSS, FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -127,6 +136,8 @@ HTML_TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>rskd – Cybersecurity Risk Intelligence</title>
 <meta name="description" content="Identify risks, quantify threats, and monitor security KPIs with rskd — a transparent, file-based cybersecurity risk register and KPI intelligence platform.">
+__FONT_LINKS__
+__PRE_PAINT__
 <style>
 :root {
   color-scheme: light;
@@ -708,9 +719,12 @@ footer {
   .grid-4, .grid-3, .grid-2, .grid-5 { grid-template-columns: 1fr; }
   .nav-links { width: 100%; margin-left: 0; gap: 12px; }
 }
+__SHARED_THEME_CSS__
+__EDITORIAL_CSS__
 </style>
 </head>
 <body>
+__AMBIENT_GRID__
 
 <nav class="nav" aria-label="Primary navigation">
   <div class="nav-inner">
@@ -722,7 +736,7 @@ footer {
       __NAV_LINKS__
     </div>
     <div class="nav-actions">
-      <button id="themeBtn" type="button" aria-label="Toggle color theme">Toggle theme</button>
+      __THEME_BTN__
     </div>
   </div>
 </nav>
@@ -732,7 +746,7 @@ footer {
   <header class="hero">
     <div class="wrap hero-grid">
       <div>
-        <span class="eyebrow">Cybersecurity GRC · Risk &amp; KPI Intelligence</span>
+        <span class="eyebrow">__IC_SHIELD__ Cybersecurity GRC · Risk &amp; KPI Intelligence</span>
         <h1>rskd – Cybersecurity Risk Intelligence</h1>
         <p class="tagline">Identify risks. Quantify threats. Strengthen security.</p>
         <p class="hero-desc">
@@ -741,8 +755,8 @@ footer {
           platform overhead.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-primary" href="./dashboard.html">Explore Dashboard →</a>
-          <a class="btn btn-secondary" href="./docs.html">Explore Documentation</a>
+          <a class="btn btn-primary" href="./dashboard.html">__IC_DASH__ Explore Dashboard __IC_ARROW__</a>
+          <a class="btn btn-secondary" href="./docs.html">__IC_BOOK__ Explore Documentation</a>
         </div>
         <div class="hero-stats">
           <span><strong>__N_RISKS__</strong> tracked risks</span>
@@ -821,31 +835,31 @@ footer {
       </div>
       <div class="grid-3">
         <div class="card">
-          <div class="card-top"><h3>Risk Register</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_SHIELD__ Risk Register</h3><span class="badge badge-live">Implemented</span></div>
           <p>Full __N_RISKS__-risk register mapping assets, threats, treatments (Mitigate, Accept, Transfer), inherent vs. residual scores, owners, and ISO 27001 Annex A references.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>Risk Heatmap</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_HEAT__ Risk Heatmap</h3><span class="badge badge-live">Implemented</span></div>
           <p>Interactive 5×5 residual risk matrix plotting likelihood against impact with hover tooltips listing the exact risks in every cell.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>Security KPIs</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_TARGET__ Security KPIs</h3><span class="badge badge-live">Implemented</span></div>
           <p>Auto-generated executive narrative and KPI tiles with quarter-over-quarter deltas and explicit On Target, Attention, and Off Target status indicators.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>SLA Monitoring</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_CHECK__ SLA Monitoring</h3><span class="badge badge-live">Implemented</span></div>
           <p>3-month rolling percentage of resolved findings closed within severity SLAs, plotted against the __SLA_TARGET__% program target line.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>MTTR Tracking</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_CLOCK__ MTTR Tracking</h3><span class="badge badge-live">Implemented</span></div>
           <p>3-month rolling mean time to remediate across Critical, High, and Medium severities, paired with open findings aging by severity.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>Patch Latency</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_WRENCH__ Patch Latency</h3><span class="badge badge-live">Implemented</span></div>
           <p>Median days from vendor patch release to deployment across Servers, Endpoints, Network devices, Cloud workloads, and Databases.</p>
         </div>
         <div class="card">
-          <div class="card-top"><h3>Phishing Metrics</h3><span class="badge badge-live">Implemented</span></div>
+          <div class="card-top"><h3>__IC_MAIL__ Phishing Metrics</h3><span class="badge badge-live">Implemented</span></div>
           <p>Monthly phishing simulation click rate vs. report rate trends across __N_CAMPAIGNS__ campaigns, tracked against the &lt; __PHISH_TARGET__% click target.</p>
         </div>
       </div>
@@ -1053,8 +1067,24 @@ def build():
     dev = DEVELOPER_PROFILE
     html = (
         HTML_TEMPLATE
+        .replace("__FONT_LINKS__", FONT_LINKS_HTML)
+        .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
+        .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
+        .replace("__EDITORIAL_CSS__", EDITORIAL_SURFACES_CSS)
+        .replace("__AMBIENT_GRID__", AMBIENT_GRID_HTML)
+        .replace("__THEME_BTN__", render_theme_button())
         .replace("__NAV_LINKS__", render_nav_links("./index.html"))
-        .replace("__THEME_TOGGLE_JS__", THEME_TOGGLE_JS)
+        .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js())
+        .replace("__IC_SHIELD__", icon("shield", 15))
+        .replace("__IC_DASH__", icon("dashboard", 15))
+        .replace("__IC_BOOK__", icon("book", 15))
+        .replace("__IC_ARROW__", icon("arrow-right", 15))
+        .replace("__IC_HEAT__", icon("heatmap", 15))
+        .replace("__IC_TARGET__", icon("target", 15))
+        .replace("__IC_CHECK__", icon("check", 15))
+        .replace("__IC_CLOCK__", icon("clock", 15))
+        .replace("__IC_WRENCH__", icon("wrench", 15))
+        .replace("__IC_MAIL__", icon("mail", 15))
         .replace("__N_RISKS__", str(m["n_risks"]))
         .replace("__N_FINDINGS__", str(m["n_findings"]))
         .replace("__N_CAMPAIGNS__", str(m["n_campaigns"]))
