@@ -5,8 +5,8 @@
 import json
 from pathlib import Path
 
-from docs_content import REPO_URL, get_doc_groups
-from site_nav import render_nav_links
+from docs_content import REPO_URL, build_matrix_model, get_doc_groups, verify_documented_paths
+from site_nav import THEME_TOGGLE_JS, render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -51,7 +51,10 @@ HTML_TEMPLATE = r"""<!doctype html>
   --color-critical-bg: #f8d7c5;
   --color-high: #92623c;
   --color-warning: #f59e0b;
+  --color-warning-bg: #f5e6c8;
+  --color-warning-ink: #20221f;
   --color-success: #4f6d2c;
+  --color-success-bg: #e0edc3;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -83,7 +86,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     --color-critical-bg: rgba(239, 68, 68, 0.14);
     --color-high: #f0b493;
     --color-warning: #f59e0b;
+    --color-warning-bg: rgba(245, 158, 11, 0.20);
+    --color-warning-ink: #f5f3eb;
     --color-success: #c0f75b;
+    --color-success-bg: rgba(192, 247, 91, 0.16);
   }
 }
 :root[data-theme="dark"] {
@@ -115,7 +121,10 @@ HTML_TEMPLATE = r"""<!doctype html>
   --color-critical-bg: rgba(239, 68, 68, 0.14);
   --color-high: #f0b493;
   --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.20);
+  --color-warning-ink: #f5f3eb;
   --color-success: #c0f75b;
+  --color-success-bg: rgba(192, 247, 91, 0.16);
 }
 
 * { box-sizing: border-box; }
@@ -517,12 +526,56 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 .toc a:hover { color: var(--color-primary); }
 
+/* Interactive Methodology & Architecture widgets inside Docs */
+.m-calc-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; margin: 12px 0 18px; }
+.m-scale-group { margin-bottom: 12px; }
+.m-scale-label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+.m-scale-label span { color: var(--color-primary); }
+.m-scale-btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.m-scale-btn {
+  padding: 7px 4px; border-radius: 7px; border: 1px solid var(--color-border);
+  background: var(--color-background); color: var(--color-text-primary);
+  cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; text-align: center;
+}
+.m-scale-btn:hover { border-color: var(--color-primary); background: var(--color-accent-tint); }
+.m-scale-btn.active { background: var(--color-secondary); color: var(--color-on-secondary); border-color: var(--color-border-strong); }
+.m-result-panel {
+  background: var(--color-background); border: 1px solid var(--color-border);
+  border-radius: 8px; padding: 14px;
+}
+.sev-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid transparent; }
+.sev-Low { background: var(--color-success-bg); color: var(--color-success); border-color: var(--color-success); }
+.sev-Medium { background: var(--color-warning-bg); color: var(--color-warning-ink); border-color: var(--color-warning); }
+.sev-High { background: var(--color-critical-bg); color: var(--color-critical); border-color: var(--color-critical); }
+.m-meter-track { height: 8px; border-radius: 999px; background: var(--color-surface-elevated); overflow: hidden; }
+.m-meter-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+.fill-Low { background: var(--color-success); }
+.fill-Medium { background: var(--color-warning); }
+.fill-High { background: var(--color-critical); }
+.m-heat-grid { display: grid; grid-template-columns: 24px repeat(5, 1fr); gap: 4px; margin-top: 10px; }
+.h-axis { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--color-text-muted); }
+.h-cell {
+  aspect-ratio: 1.8; border-radius: 6px; border: 2px solid transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; font: inherit; font-weight: 700; font-size: 13.5px;
+}
+.h-cell small { font-size: 9.5px; font-weight: 600; }
+.h-cell.band-Low { background: var(--color-success-bg); color: var(--color-success); }
+.h-cell.band-Medium { background: var(--color-warning-bg); color: var(--color-warning-ink); }
+.h-cell.band-High { background: var(--color-critical-bg); color: var(--color-critical); }
+.h-cell.selected { border-color: var(--color-border-strong); box-shadow: 0 0 0 2px var(--color-primary); }
+.m-cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.m-cmp-card { background: var(--color-background); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px 14px; }
+.m-diagram-box { background: var(--color-background); border: 1px solid var(--color-border); border-radius: 8px; padding: 12px; overflow-x: auto; margin: 12px 0 16px; }
+.m-diagram-box svg { width: 100%; min-width: 640px; height: auto; display: block; }
+
 /* Responsive */
 @media (max-width: 1120px) {
   .docs-shell { grid-template-columns: 250px minmax(0, 1fr); }
   .toc { display: none; }
 }
 @media (max-width: 820px) {
+  .m-calc-grid, .m-cmp-grid { grid-template-columns: 1fr; }
   #menuToggle { display: inline-block; }
   .docs-shell { grid-template-columns: 1fr; padding: 16px 14px 48px; }
   .sidebar { position: static; max-height: none; display: none; }
@@ -544,7 +597,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
     </a>
     <nav class="top-links" aria-label="Site navigation">
       __NAV_LINKS__
-      <a href="__REPO_URL__" target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
     <button id="themeBtn" class="top-btn" type="button" aria-label="Toggle color theme">Toggle theme</button>
   </div>
@@ -581,6 +633,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 
 <script>
 const GROUPS = __GROUPS_JSON__;
+const MATRIX_MODEL = __MATRIX_JSON__;
 
 const ARTICLES = [];
 const ARTICLE_MAP = {};
@@ -594,11 +647,7 @@ GROUPS.forEach(g => {
 });
 
 /* Theme toggle */
-const root = document.documentElement;
-document.getElementById('themeBtn').addEventListener('click', () => {
-  const dark = getComputedStyle(root).colorScheme.includes('dark');
-  root.dataset.theme = dark ? 'light' : 'dark';
-});
+__THEME_TOGGLE_JS__
 
 /* Mobile sidebar drawer */
 const sidebar = document.getElementById('docSidebar');
@@ -727,6 +776,7 @@ function renderArticle(id) {
   const bodyEl = document.getElementById('articleBody');
   bodyEl.innerHTML = art.body;
   attachCopyButtons(bodyEl);
+  if (art.id === 'interactive-methodology') initMethodologyWidgets();
 
   // Table of Contents
   const tocList = document.getElementById('tocList');
@@ -783,6 +833,65 @@ function renderArticle(id) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function initMethodologyWidgets() {
+  const likEl = document.getElementById('likBtns');
+  const impEl = document.getElementById('impBtns');
+  const grid = document.getElementById('matrixGrid');
+  if (!likEl || !impEl || !grid) return;
+  let curLik = 3, curImp = 4;
+
+  function sync() {
+    const score = curLik * curImp;
+    const band = MATRIX_MODEL.bandByScore[score];
+    const lInfo = MATRIX_MODEL.likelihoodLabels[curLik];
+    const iInfo = MATRIX_MODEL.impactLabels[curImp];
+    document.getElementById('likLabel').textContent = curLik + ' · ' + lInfo[0];
+    document.getElementById('impLabel').textContent = curImp + ' · ' + iInfo[0];
+    likEl.querySelectorAll('.m-scale-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === curLik));
+    impEl.querySelectorAll('.m-scale-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === curImp));
+    document.getElementById('calcScore').textContent = String(score);
+    const badge = document.getElementById('calcBand');
+    badge.textContent = band; badge.className = 'sev-pill sev-' + band;
+    document.getElementById('calcFormula').textContent = `Likelihood (${curLik}) × Impact (${curImp}) = ${score} / 25`;
+    const meter = document.getElementById('calcMeter');
+    meter.style.width = Math.round((score / 25) * 100) + '%';
+    meter.className = 'm-meter-fill fill-' + band;
+    document.getElementById('calcExplain').textContent = `${lInfo[0]} (${lInfo[1]}) × ${iInfo[0]} (${iInfo[1]}). ${MATRIX_MODEL.bandGuidance[band]}`;
+    grid.querySelectorAll('.h-cell').forEach(c => c.classList.toggle('selected', Number(c.dataset.lik) === curLik && Number(c.dataset.imp) === curImp));
+    document.getElementById('cellDetail').innerHTML = `<strong>Selected Cell: Likelihood ${curLik} × Impact ${curImp} = ${score} (${band})</strong> — ${MATRIX_MODEL.bandGuidance[band]}`;
+  }
+
+  for (let v = 1; v <= 5; v++) {
+    const b1 = document.createElement('button');
+    b1.type = 'button'; b1.className = 'm-scale-btn'; b1.dataset.val = String(v); b1.textContent = String(v);
+    b1.addEventListener('click', () => { curLik = v; sync(); });
+    likEl.appendChild(b1);
+
+    const b2 = document.createElement('button');
+    b2.type = 'button'; b2.className = 'm-scale-btn'; b2.dataset.val = String(v); b2.textContent = String(v);
+    b2.addEventListener('click', () => { curImp = v; sync(); });
+    impEl.appendChild(b2);
+  }
+
+  for (let im = 5; im >= 1; im--) {
+    const ax = document.createElement('div'); ax.className = 'h-axis'; ax.textContent = String(im);
+    grid.appendChild(ax);
+    for (let li = 1; li <= 5; li++) {
+      const score = li * im;
+      const band = MATRIX_MODEL.bandByScore[score];
+      const cell = document.createElement('button');
+      cell.type = 'button'; cell.className = 'h-cell band-' + band;
+      cell.dataset.lik = String(li); cell.dataset.imp = String(im);
+      cell.innerHTML = score + '<small>' + band + '</small>';
+      cell.addEventListener('click', () => { curLik = li; curImp = im; sync(); });
+      grid.appendChild(cell);
+    }
+  }
+  const corner = document.createElement('div'); corner.className = 'h-axis'; grid.appendChild(corner);
+  for (let li = 1; li <= 5; li++) { const ax = document.createElement('div'); ax.className = 'h-axis'; ax.textContent = String(li); grid.appendChild(ax); }
+  sync();
+}
+
 function handleRoute() {
   const target = location.hash.replace(/^#/, '');
   renderArticle(target || 'introduction');
@@ -796,11 +905,20 @@ handleRoute();
 
 
 def build():
+    paths = verify_documented_paths()
+    path_rows = "".join(f"<tr><td><code>{rel}</code></td><td>{desc}</td></tr>" for rel, desc in paths)
     groups = get_doc_groups()
+    for g in groups:
+        for a in g["articles"]:
+            if "__ARCH_PATH_ROWS__" in a["body"]:
+                a["body"] = a["body"].replace("__ARCH_PATH_ROWS__", path_rows)
+    matrix_model = build_matrix_model()
     html = (
         HTML_TEMPLATE
         .replace("__NAV_LINKS__", render_nav_links("./docs.html"))
+        .replace("__THEME_TOGGLE_JS__", THEME_TOGGLE_JS)
         .replace("__GROUPS_JSON__", json.dumps(groups))
+        .replace("__MATRIX_JSON__", json.dumps(matrix_model))
         .replace("__REPO_URL__", REPO_URL)
     )
     (DIST / "docs.html").write_text(html)

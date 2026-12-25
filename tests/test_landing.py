@@ -2,6 +2,13 @@ from pathlib import Path
 import re
 
 import build_landing
+import site_nav
+
+
+def test_shared_nav_has_four_core_pages():
+    assert len(site_nav.NAV_ITEMS) == 4
+    hrefs = [href for _label, href in site_nav.NAV_ITEMS]
+    assert hrefs == ["./index.html", "./dashboard.html", "./docs.html", "./playground.html"]
 
 
 def test_landing_preview_metrics_from_csv():

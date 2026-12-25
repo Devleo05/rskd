@@ -62,7 +62,7 @@ EXERCISES = [
         "minutes": 4,
         "summary": "Score Likelihood (1–5), Impact (1–5), and select the right Risk Treatment using rskd 5×5 methodology.",
         "lesson": "Consistent 5×5 scoring (Low 1–6, Medium 8–12, High 15–25) pairs quantitative prioritization with proportionate treatment (Avoid, Mitigate, Transfer, Accept).",
-        "docLink": "./methodology.html",
+        "docLink": "./docs.html#interactive-methodology",
         "docTitle": "Interactive Risk Methodology",
         "scenarios": [
             {

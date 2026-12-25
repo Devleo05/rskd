@@ -31,10 +31,7 @@ BUILD_SCRIPTS = [
     "build_dashboard.py",
     "build_landing.py",
     "build_docs.py",
-    "build_methodology.py",
-    "build_architecture.py",
     "build_playground.py",
-    "build_about.py",
 ]
 
 
@@ -84,13 +81,10 @@ def serve_dist(port: int, open_browser: bool) -> None:
 
     print("\n" + "=" * 60)
     print("rskd is ready!")
-    print(f"  Landing Page  : {base_url}/index.html")
-    print(f"  KPI Dashboard : {base_url}/dashboard.html")
-    print(f"  Documentation : {base_url}/docs.html")
-    print(f"  Methodology   : {base_url}/methodology.html")
-    print(f"  Architecture  : {base_url}/architecture.html")
+    print(f"  Home          : {base_url}/index.html")
+    print(f"  Dashboard     : {base_url}/dashboard.html")
+    print(f"  Docs          : {base_url}/docs.html")
     print(f"  Playground    : {base_url}/playground.html")
-    print(f"  About         : {base_url}/about.html")
     print("Press Ctrl+C to stop the server.")
     print("=" * 60)
 

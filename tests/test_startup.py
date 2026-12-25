@@ -19,5 +19,5 @@ def test_run_build_only_pipeline():
         check=True,
     )
     assert "Build and verification complete." in res.stdout
-    for page in ("index.html", "dashboard.html", "docs.html", "methodology.html", "architecture.html", "playground.html", "about.html"):
+    for page in ("index.html", "dashboard.html", "docs.html", "playground.html"):
         assert (Path("dist") / page).exists()

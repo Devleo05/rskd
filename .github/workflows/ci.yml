@@ -25,14 +25,8 @@ jobs:
         run: python build_landing.py
       - name: Build documentation
         run: python build_docs.py
-      - name: Build risk methodology
-        run: python build_methodology.py
-      - name: Build architecture page
-        run: python build_architecture.py
       - name: Build playground page
         run: python build_playground.py
-      - name: Build about page
-        run: python build_about.py
       - name: Sanity-check output
         run: |
           test -s dist/dashboard.html
@@ -41,11 +35,5 @@ jobs:
           grep -q "rskd – Cybersecurity Risk Intelligence" dist/index.html
           test -s dist/docs.html
           grep -q "Documentation &amp; Knowledge Center" dist/docs.html
-          test -s dist/methodology.html
-          grep -q "Cybersecurity Risk Methodology" dist/methodology.html
-          test -s dist/architecture.html
-          grep -q "Technical Architecture &amp; Engineering" dist/architecture.html
           test -s dist/playground.html
           grep -q "Interactive Cybersecurity Playground" dist/playground.html
-          test -s dist/about.html
-          grep -q "About rskd" dist/about.html

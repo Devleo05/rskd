@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from playground_scenarios import get_playground_payload
-from site_nav import render_nav_links
+from site_nav import THEME_TOGGLE_JS, render_nav_links
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -379,8 +379,8 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
     <div>
       <a href="./index.html">Home</a>
       <a href="./dashboard.html">Dashboard</a>
-      <a href="./docs.html">Documentation</a>
-      <a href="./methodology.html">Methodology</a>
+      <a href="./docs.html">Docs</a>
+      <a href="./playground.html">Playground</a>
     </div>
   </div>
 </footer>
@@ -393,11 +393,7 @@ const COMPLETED = {}; // Local session progress only (no fake global stats)
 let activeEx = null;
 
 /* Theme toggle */
-const root = document.documentElement;
-document.getElementById('themeBtn').addEventListener('click', () => {
-  const dark = getComputedStyle(root).colorScheme.includes('dark');
-  root.dataset.theme = dark ? 'light' : 'dark';
-});
+__THEME_TOGGLE_JS__
 
 function renderHub() {
   const grid = document.getElementById('exGrid');
@@ -684,6 +680,7 @@ def build():
     html = (
         HTML_TEMPLATE
         .replace("__NAV_LINKS__", render_nav_links("./playground.html"))
+        .replace("__THEME_TOGGLE_JS__", THEME_TOGGLE_JS)
         .replace("__PAYLOAD_JSON__", json.dumps(payload))
     )
     (DIST / "playground.html").write_text(html)
