@@ -9,6 +9,8 @@ from pathlib import Path
 import pandas as pd
 
 from kpis import AGE_BUCKETS, TARGETS, age_bucket, tile_status
+from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_button, render_theme_toggle_js
+from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -174,6 +176,8 @@ HTML = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security Risk & KPI Dashboard</title>
+__FONT_LINKS__
+__PRE_PAINT__
 <script>__CHARTJS__</script>
 <style>
 :root {
@@ -343,7 +347,8 @@ header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margi
 h1 { font-size: 22px; margin: 0; }
 .sub { color: var(--color-text-secondary); font-size: 13px; }
 #themeBtn { margin-left: auto; border: 1px solid var(--color-border); background: var(--color-surface);
-  color: var(--color-text-secondary); border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+  color: var(--color-text-secondary); border-radius: 8px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 6px; }
 #themeBtn:hover { background: var(--color-secondary); color: var(--color-on-secondary); border-color: var(--color-border-strong); }
 #themeBtn:active { background: var(--color-secondary-hover); color: var(--color-on-secondary); }
 #themeBtn:focus-visible, summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -394,6 +399,10 @@ details.tbl summary:hover, details.reg summary:hover { color: var(--color-primar
 details.reg { margin-top: 14px; }
 details.reg .card-inner { overflow-x: auto; margin-top: 10px; }
 footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
+__SHARED_THEME_CSS__
+body { font-family: var(--font-sans); }
+h1, h2 { font-family: var(--font-serif); }
+.tile-value, td { font-family: var(--font-mono); }
 </style>
 </head>
 <body>
@@ -401,7 +410,7 @@ footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
 <header>
   <h1>Security Risk &amp; KPI Dashboard</h1>
   <span class="sub">Example Corp · reporting period Nov 2025 – Oct 2026 · generated __TODAY__</span>
-  <button id="themeBtn" type="button">Toggle theme</button>
+  __THEME_BTN__
 </header>
 
 <h2>Executive summary</h2>
@@ -470,19 +479,7 @@ built with Python + Chart.js · <span id="src">github.com/Devleo05/rskd</span></
 const DATA = __PAYLOAD__;
 
 /* ---------- theme ---------- */
-const root = document.documentElement;
-try {
-  const saved = localStorage.getItem('rskd-theme');
-  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
-} catch (e) {}
-const btn = document.getElementById('themeBtn');
-btn.addEventListener('click', () => {
-  const dark = getComputedStyle(root).colorScheme.includes('dark');
-  const next = dark ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try { localStorage.setItem('rskd-theme', next); } catch (e) {}
-  renderAll();
-});
+__THEME_TOGGLE_JS__
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
 
 function cssVar(name) { return getComputedStyle(root).getPropertyValue(name).trim(); }
@@ -648,6 +645,11 @@ renderAll();
 
 chartjs = (ROOT / "vendor/chart.umd.js").read_text()
 html = (HTML
+    .replace("__FONT_LINKS__", FONT_LINKS_HTML)
+    .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
+    .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
+    .replace("__THEME_BTN__", render_theme_button())
+    .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js("renderAll();"))
     .replace("__CHARTJS__", chartjs)
     .replace("__PAYLOAD__", json.dumps(payload))
     .replace("__SUMMARY__", summary)
