@@ -1,4 +1,4 @@
-"""Shared 4-page navigation, pre-paint theme script, and circular view-transition toggle for rskd."""
+"""Shared 4-page navigation bar, pre-paint theme script, and circular view-transition toggle for rskd."""
 from site_icons import icon
 
 REPO_URL = "https://github.com/Devleo05/rskd"
@@ -26,14 +26,44 @@ PRE_PAINT_THEME_SCRIPT = """<script>
 </script>"""
 
 
+def render_nav_links(active_href: str) -> str:
+    """Render the 4 primary top-bar navigation links with active indicator."""
+    links = []
+    for label, href in NAV_ITEMS:
+        if href == active_href:
+            links.append(f'<a href="{href}" class="current" aria-current="page">{label}</a>')
+        else:
+            links.append(f'<a href="{href}">{label}</a>')
+    return "\n      ".join(links)
+
+
 def render_theme_button(extra_class: str = "") -> str:
-    """Render the theme toggle button with crisp inline SVG sun/moon icons."""
+    """Render the unified Dashboard-style theme toggle button with sun/moon SVG icons."""
     cls_attr = f' class="{extra_class}"' if extra_class else ""
     return (
         f'<button id="themeBtn"{cls_attr} type="button" aria-label="Toggle color theme">'
         f'<span class="theme-ic-sun">{icon("sun", 15)}</span>'
         f'<span class="theme-ic-moon">{icon("moon", 15)}</span>'
         f'<span>Theme</span></button>'
+    )
+
+
+def render_topbar(active_href: str, left_extra: str = "", brand_text: str = "rskd") -> str:
+    """Render the exact same unified top navigation bar on all 4 pages."""
+    return (
+        '<header class="site-topbar">\n'
+        '  <div class="site-topbar-inner">\n'
+        f'    {left_extra}'
+        '    <a class="site-brand" href="./index.html">\n'
+        '      <span class="site-brand-mark" aria-hidden="true">r</span>\n'
+        f'      <span>{brand_text}</span>\n'
+        '    </a>\n'
+        '    <nav class="site-nav-links" aria-label="Primary navigation">\n'
+        f'      {render_nav_links(active_href)}\n'
+        '    </nav>\n'
+        f'    {render_theme_button()}\n'
+        '  </div>\n'
+        '</header>'
     )
 
 
@@ -68,14 +98,3 @@ themeBtn.addEventListener('click', (e) => {{
     );
   }}).catch(() => {{}});
 }});"""
-
-
-def render_nav_links(active_href: str) -> str:
-    """Render the 4 primary top-bar navigation links with active indicator."""
-    links = []
-    for label, href in NAV_ITEMS:
-        if href == active_href:
-            links.append(f'<a href="{href}" class="current" aria-current="page">{label}</a>')
-        else:
-            links.append(f'<a href="{href}">{label}</a>')
-    return "\n      ".join(links)

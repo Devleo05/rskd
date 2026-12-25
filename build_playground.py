@@ -7,8 +7,8 @@ from pathlib import Path
 
 from playground_scenarios import get_playground_payload
 from site_icons import icon
-from site_nav import PRE_PAINT_THEME_SCRIPT, render_nav_links, render_theme_button, render_theme_toggle_js
-from site_theme import AMBIENT_GRID_HTML, EDITORIAL_SURFACES_CSS, FONT_LINKS_HTML, SHARED_THEME_CSS
+from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_toggle_js, render_topbar
+from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
@@ -319,24 +319,11 @@ footer { padding: 24px 20px 36px; border-top: 1px solid var(--color-border); col
 @media (max-width: 960px) { .ex-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .ex-grid { grid-template-columns: 1fr; } .ws-card { padding: 16px; } }
 __SHARED_THEME_CSS__
-__EDITORIAL_CSS__
 </style>
 </head>
 <body>
-__AMBIENT_GRID__
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="./index.html">
-      <span class="brand-mark" aria-hidden="true">r</span>
-      <span>rskd</span>
-    </a>
-    <nav class="top-links" aria-label="Primary navigation">
-      __NAV_LINKS__
-    </nav>
-    __THEME_BTN__
-  </div>
-</header>
+__TOPBAR__
 
 <main class="wrap">
   <!-- 1. Playground Landing Hub -->
@@ -689,11 +676,8 @@ def build():
         .replace("__FONT_LINKS__", FONT_LINKS_HTML)
         .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
         .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
-        .replace("__EDITORIAL_CSS__", EDITORIAL_SURFACES_CSS)
-        .replace("__AMBIENT_GRID__", AMBIENT_GRID_HTML)
-        .replace("__THEME_BTN__", render_theme_button())
+        .replace("__TOPBAR__", render_topbar("./playground.html"))
         .replace("__IC_PLAY__", icon("playground", 14))
-        .replace("__NAV_LINKS__", render_nav_links("./playground.html"))
         .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js())
         .replace("__PAYLOAD_JSON__", json.dumps(payload))
     )

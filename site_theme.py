@@ -1,25 +1,17 @@
-"""Centralized editorial / subtle neo-brutalist design tokens, typography,
-ambient isometric lattice background, and view-transition CSS for rskd.
+"""Centralized Dashboard UI design tokens, typography, unified topbar CSS,
+and circular view-transition theme rules shared across all 4 pages of rskd.
 """
 
 FONT_LINKS_HTML = """<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">"""
 
-AMBIENT_GRID_HTML = '<div class="ambient-grid" aria-hidden="true"></div>'
-
-# Shared CSS injected into all 4 pages (tokens, fonts, theme-icon visibility, view transitions)
+# Shared CSS injected into all 4 pages (index, dashboard, docs, playground)
 SHARED_THEME_CSS = r"""
 :root {
   --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
   --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-edge: #20221f;
-  --color-line: #c4c9b7;
-  --radius-sm: 4px;
-  --radius-md: 5px;
-  --shadow-card: 4px 4px 0 var(--color-edge);
-  --shadow-btn: 2px 2px 0 var(--color-edge);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -27,8 +19,6 @@ SHARED_THEME_CSS = r"""
     --color-surface: #1b1d1a;
     --color-surface-elevated: #262924;
     --color-text-muted: #9ea690;
-    --color-edge: #a3aa96;
-    --color-line: #343832;
   }
 }
 :root[data-theme="dark"] {
@@ -36,9 +26,113 @@ SHARED_THEME_CSS = r"""
   --color-surface: #1b1d1a;
   --color-surface-elevated: #262924;
   --color-text-muted: #9ea690;
-  --color-edge: #a3aa96;
-  --color-line: #343832;
 }
+
+/* Unified Dashboard Typography across all pages */
+body { font-family: var(--font-sans); }
+h1, h2 { font-family: var(--font-serif); letter-spacing: -0.02em; }
+code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .fb-score {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Top Navigation Bar (identical on Home, Dashboard, Docs, Playground) */
+.site-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--color-background);
+  border-bottom: 1px solid var(--color-border);
+}
+.site-topbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  letter-spacing: -0.02em;
+}
+.site-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.site-nav-links a {
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.site-nav-links a:hover,
+.site-nav-links a.current {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.site-topbar #themeBtn {
+  margin-left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: none;
+}
+.site-topbar #themeBtn:hover {
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-color: var(--color-border-strong);
+}
+.site-topbar #themeBtn:active {
+  background: var(--color-secondary-hover);
+  color: var(--color-on-secondary);
+}
+
+/* Unified Dashboard-style Clean Surfaces */
+.card, .preview-card, .doc-panel, .planned-box, .sidebar, .article-wrap, .progress-card, .ex-card, .ws-card {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.btn {
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  box-shadow: none;
+}
+.hero { background-image: none; }
 
 /* Inline SVG icon alignment */
 .icon { display: inline-block; vertical-align: -0.16em; flex-shrink: 0; }
@@ -62,67 +156,7 @@ SHARED_THEME_CSS = r"""
 ::view-transition-old(root) { z-index: 1; }
 ::view-transition-new(root) { z-index: 2; }
 
-/* Subtle repeating isometric lattice background */
-.ambient-grid {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.32;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32' viewBox='0 0 56 32'%3E%3Cpath d='M0 16 L28 0 L56 16 L28 32 Z' fill='none' stroke='%2320221f' stroke-opacity='0.14' stroke-width='0.9'/%3E%3C/svg%3E");
-  background-size: 56px 32px;
-}
-:root[data-theme="dark"] .ambient-grid {
-  opacity: 0.22;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32' viewBox='0 0 56 32'%3E%3Cpath d='M0 16 L28 0 L56 16 L28 32 Z' fill='none' stroke='%23a3aa96' stroke-opacity='0.22' stroke-width='0.9'/%3E%3C/svg%3E");
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ambient-grid {
-    opacity: 0.22;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='32' viewBox='0 0 56 32'%3E%3Cpath d='M0 16 L28 0 L56 16 L28 32 Z' fill='none' stroke='%23a3aa96' stroke-opacity='0.22' stroke-width='0.9'/%3E%3C/svg%3E");
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .ambient-grid { opacity: 0.16; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
-"""
-
-# Editorial neo-brutalist surface & typography overrides (for index.html, docs.html, playground.html)
-EDITORIAL_SURFACES_CSS = r"""
-body { font-family: var(--font-sans); }
-h1, h2 { font-family: var(--font-serif); letter-spacing: -0.02em; }
-code, pre, .p-val, .m-cell, .step-meta, .formula-block code, .fb-score {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.nav, .topbar { border-bottom: 1.5px solid var(--color-edge); }
-.brand-mark { border-radius: var(--radius-sm); border: 1.5px solid var(--color-edge); box-shadow: 2px 2px 0 var(--color-edge); }
-.card, .preview-card, .doc-panel, .planned-box, .sidebar, .article-wrap, .progress-card, .ex-card, .ws-card, .feedback {
-  border: 1.5px solid var(--color-edge);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
-}
-.p-tile, .scenario-item, .email-box, .pager-card, .m-result-panel, .m-cmp-card, .m-diagram-box {
-  border: 1px solid var(--color-edge);
-  border-radius: var(--radius-sm);
-}
-.btn, #themeBtn, .top-btn, .copy-btn, .yn-btn, .m-scale-btn {
-  border: 1.5px solid var(--color-edge);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-btn);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
-}
-.btn:active, #themeBtn:active, .top-btn:active, .copy-btn:active, .yn-btn:active, .m-scale-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-#themeBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-.badge, .eyebrow { border-radius: var(--radius-sm); border: 1px solid var(--color-edge); }
-.hero { background-image: none; }
 """
