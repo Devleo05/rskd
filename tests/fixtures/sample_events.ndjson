@@ -1,0 +1,5 @@
+{"event_id": "JSON-1", "source": "CrowdStrike", "event_type": "Malware Execution", "severity": "Critical", "src_ip": "192.168.10.22", "dest_ip": "10.0.0.8", "timestamp": "2026-08-12T09:00:00Z", "host": "Employee endpoints", "description": "Suspicious PowerShell payload", "risk_score": 92, "closed": "2026-08-14T09:00:00Z", "owner": "IT Operations Lead"}
+{"event_id": "JSON-2", "source": "CrowdStrike", "event_type": "Malware Execution", "severity": "Critical", "src_ip": "192.168.10.22", "timestamp": "2026-08-12T12:00:00Z", "host": "Employee endpoints", "description": "Suspicious PowerShell payload", "risk_score": 95, "owner": "IT Operations Lead"}
+{"event_id": "JSON-3", "source": "AWS GuardDuty", "event_type": "Credential Access", "severity": "High", "src_ip": "198.51.100.42", "timestamp": "2026-09-10T16:30:00+05:30", "host": "AWS production account", "description": "IAM key used from anomalous ASN", "risk_score": 74, "owner": "CISO"}
+{not valid json line
+{"event_id": "JSON-BAD", "source": "GuardDuty", "event_type": "Test", "severity": "High", "src_ip": "bad-ip", "timestamp": "2026-09-10T10:00:00Z", "host": "DB", "description": "Bad IP record", "risk_score": 60}

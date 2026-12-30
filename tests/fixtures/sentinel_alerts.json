@@ -1,0 +1,31 @@
+{
+  "value": [
+    {
+      "id": "/subscriptions/0000/incidents/SEN-INC-201",
+      "name": "SEN-INC-201",
+      "properties": {
+        "SystemAlertId": "SEN-201",
+        "AlertName": "Impossible Travel Activity",
+        "Description": "User signed in from two geographically distant locations within 15 minutes",
+        "Severity": "High",
+        "IPAddress": "198.51.100.24",
+        "TimeGenerated": "2026-09-02T09:15:00Z",
+        "CompromisedEntity": "Active Directory",
+        "Status": "Closed",
+        "ClosedTimeUtc": "2026-09-12T09:15:00Z",
+        "Owner": "Head of IT"
+      }
+    },
+    {
+      "SystemAlertId": "SEN-202",
+      "AlertName": "Anomalous Azure Storage Access",
+      "Description": "Anonymous container enumeration detected",
+      "Severity": "Informational",
+      "IPAddress": "192.0.2.77",
+      "TimeGenerated": "2026-09-12T18:00:00Z",
+      "CompromisedEntity": "AWS production account",
+      "Status": "New",
+      "Owner": "Engineering Lead"
+    }
+  ]
+}
