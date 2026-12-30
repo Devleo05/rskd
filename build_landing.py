@@ -8,8 +8,7 @@ from datetime import date
 from pathlib import Path
 import shutil
 
-import pandas as pd
-
+from analytics import load_and_compute
 from kpis import TARGETS, tile_status
 from site_icons import icon
 from site_nav import (
@@ -27,56 +26,27 @@ DOCS = ROOT / "docs"
 DIST.mkdir(exist_ok=True)
 DOCS.mkdir(exist_ok=True)
 
-TODAY = date(2026, 11, 8)
-
 DEVELOPER_PROFILE = {
     "name": "Devleo05",
     "github_url": "https://github.com/Devleo05",
 }
 
 
-def load_preview_metrics():
+def load_preview_metrics(data_dir: Path | str | None = None, as_of_date: date | None = None):
     """Compute real headline KPIs and 5x5 residual heatmap from data/*.csv."""
-    risks = pd.read_csv(ROOT / "data/risks.csv")
-    findings = pd.read_csv(ROOT / "data/findings.csv", parse_dates=["opened", "due", "closed"])
-    phishing = pd.read_csv(ROOT / "data/phishing.csv", parse_dates=["campaign_date"])
-    patching = pd.read_csv(ROOT / "data/patching.csv", parse_dates=["patch_released", "patch_applied"])
-
-    findings["month"] = findings["opened"].dt.to_period("M")
-    findings["closed_on_time"] = findings["closed"].notna() & (findings["closed"] <= findings["due"])
-    findings["resolved"] = findings["closed"].notna()
-    findings["mttr"] = (findings["closed"] - findings["opened"]).dt.days
-
-    months = sorted(findings["month"].unique())
-    last3 = months[-3:]
-    res_last = findings[findings["month"].isin(last3) & findings["resolved"]]
-
-    sla_now = round(100 * res_last["closed_on_time"].mean(), 1)
-    mttr_high_now = round(res_last[res_last["severity"] == "High"]["mttr"].mean(), 1)
-
-    phishing["click_rate"] = round(100 * phishing["clicked"] / phishing["sent"], 1)
-    click_now = float(phishing["click_rate"].iloc[-1])
-
-    patching["latency"] = (patching["patch_applied"] - patching["patch_released"]).dt.days
-    patching["month"] = patching["patch_released"].dt.to_period("M")
-    plat_now = int(patching[patching["month"].isin(last3)]["latency"].median())
-
-    heat = [[0] * 5 for _ in range(5)]
-    for _, r in risks.iterrows():
-        li, im = int(r["residual_likelihood"]), int(r["residual_impact"])
-        heat[im - 1][li - 1] += 1
-
+    m = load_and_compute(data_dir or (ROOT / "data"), as_of_date=as_of_date)
     return {
-        "n_risks": len(risks),
-        "n_findings": len(findings),
-        "n_campaigns": len(phishing),
-        "n_patches": len(patching),
-        "high_risks": int((risks["residual_score"] >= 15).sum()),
-        "sla_now": sla_now,
-        "mttr_high_now": mttr_high_now,
-        "click_now": click_now,
-        "plat_now": plat_now,
-        "heat": heat,
+        "n_risks": m["n_risks"],
+        "n_findings": m["n_findings"],
+        "n_campaigns": m["n_campaigns"],
+        "n_patches": m["n_patches"],
+        "high_risks": m["high_risks"],
+        "sla_now": m["sla_now"],
+        "mttr_high_now": m["mttr_high_now"],
+        "click_now": m["click_now"],
+        "plat_now": m["plat_now"],
+        "heat": m["heat"],
+        "as_of_date": m["as_of_date"],
     }
 
 
@@ -726,7 +696,7 @@ def build():
         .replace("__ISSUES_URL__", ISSUES_URL)
         .replace("__DEV_NAME__", dev["name"])
         .replace("__DEV_GITHUB__", dev["github_url"])
-        .replace("__TODAY__", TODAY.isoformat())
+        .replace("__TODAY__", m["as_of_date"].isoformat())
     )
 
     (DIST / "index.html").write_text(html)

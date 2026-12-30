@@ -10,6 +10,8 @@ import random
 from datetime import date, timedelta
 from pathlib import Path
 
+from kpis import SLA_DAYS
+
 random.seed(20261108)
 DATA = Path(__file__).parent / "data"
 DATA.mkdir(exist_ok=True)
@@ -115,7 +117,6 @@ with open(DATA / "risks.csv", "w", newline="") as f:
     w.writeheader(); w.writerows(rows)
 
 # ------------------------------------------------------------- findings ----
-SLA_DAYS = {"Critical": 7, "High": 30, "Medium": 90}
 SOURCES = ["Penetration test", "Vulnerability scan", "Internal audit", "Bug report"]
 find_rows = []
 fid = 0
