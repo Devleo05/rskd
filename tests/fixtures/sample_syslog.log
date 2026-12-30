@@ -1,0 +1,4 @@
+<131>1 2026-09-03T11:15:00Z vpn-gw-01.corp.local sshd 4120 AUTH-101 - Failed password for admin from 203.0.113.19 to 10.0.0.1
+<134>1 2026-09-04T08:00:00Z fw-edge-01 CEF - - - CEF:0|PaloAlto|PAN-OS|10.2|THREAT-900|SQL Injection Attempt|9|src=198.51.100.77 dst=10.1.0.20 dhost=Customer web portal rt=2026-09-04T08:00:00Z msg=Blocked SQLi payload on /api/login
+<134>1 2026-09-05T14:20:00Z qradar-01 LEEF - - - LEEF:2.0|IBM|QRadar|7.5|OFFENSE-55|devTime=2026-09-05T14:20:00Z	sev=8	cat=Privilege Escalation	src=10.2.3.4	dst=10.2.3.10	identHostName=Active Directory	usrName=Head of IT	msg=Unauthorized domain admin membership change
+GARBAGE LINE THAT CANNOT BE PARSED AS SYSLOG OR CEF

@@ -1,0 +1,5 @@
+finding_id,scanner,category,priority,src_ip,target,summary,detected_at,resolved_at,assignee
+CSV-001,Qualys,Vulnerability,P1,10.0.1.12,Customer web portal,Unpatched OpenSSL library,2026-08-05T10:00:00Z,2026-08-15T10:00:00Z,Engineering Lead
+CSV-002,Qualys,Vulnerability,P1,10.0.1.12,Customer web portal,Unpatched OpenSSL library,2026-08-05T14:00:00Z,2026-08-15T10:00:00Z,Engineering Lead
+CSV-003,Tenable,Misconfiguration,P0,10.0.2.5,AWS production account,Public S3 bucket exposure,2026-09-01T08:30:00+02:00,,Head of IT
+CSV-BAD,Qualys,Vulnerability,INVALID_SEV,999.999.1.1,VPN gateway,Malformed row for quarantine,not-a-date,,CISO

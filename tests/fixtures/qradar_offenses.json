@@ -1,0 +1,27 @@
+[
+  {
+    "offense_id": 4001,
+    "offense_type": "Privilege Escalation",
+    "magnitude": 8,
+    "sourceip": "192.168.50.19",
+    "destinationip": "10.0.1.25",
+    "start_time": 1788516000000,
+    "asset": "Active Directory",
+    "description": "Domain Admins group modified outside change window",
+    "status": "CLOSED",
+    "close_time": 1789380000000,
+    "assigned_to": "CISO"
+  },
+  {
+    "offense_id": 4002,
+    "offense_type": "Exploit Attempt",
+    "magnitude": 9,
+    "sourceip": "203.0.113.55",
+    "destinationip": "10.0.2.10",
+    "start_time": "2026-09-14T07:45:00Z",
+    "asset": "Public REST API",
+    "description": "Repeated RCE exploit payloads targeting API gateway",
+    "status": "OPEN",
+    "assigned_to": "Engineering Lead"
+  }
+]
