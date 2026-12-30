@@ -34,7 +34,7 @@ def risk_band(score: int) -> str:
 TARGETS = {
     "sla_pct":       {"target": 90, "amber": 80, "direction": "higher", "label": "target ≥ 90%"},
     "mttr_high":     {"target": 30, "amber": 40, "direction": "lower",  "label": "target ≤ 30 days"},
-    "phish_click":   {"target": 10, "amber": 15, "direction": "lower",  "label": "target < 10%"},
+    "phish_click":   {"target": 10, "amber": 15, "direction": "lower",  "label": "target ≤ 10%"},
     "patch_latency": {"target": 14, "amber": 21, "direction": "lower",  "label": "target ≤ 14 days"},
 }
 
