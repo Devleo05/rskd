@@ -2,128 +2,46 @@
 """Compute KPIs from data/*.csv and render a self-contained HTML dashboard
 (dist/dashboard.html) with an executive layer and an operational layer.
 """
+import argparse
+import html as html_lib
 import json
 from datetime import date
 from pathlib import Path
+from typing import Any
 
-import pandas as pd
-
-from kpis import AGE_BUCKETS, TARGETS, age_bucket, tile_status
+from analytics import SEVERITIES, load_and_compute
+from kpis import AGE_BUCKETS, TARGETS, tile_status
 from site_nav import PRE_PAINT_THEME_SCRIPT, render_theme_toggle_js, render_topbar
 from site_theme import FONT_LINKS_HTML, SHARED_THEME_CSS
 
 ROOT = Path(__file__).parent
 DIST = ROOT / "dist"
 DIST.mkdir(exist_ok=True)
-TODAY = date(2026, 11, 8)
-
-risks = pd.read_csv(ROOT / "data/risks.csv")
-findings = pd.read_csv(ROOT / "data/findings.csv", parse_dates=["opened", "due", "closed"])
-phishing = pd.read_csv(ROOT / "data/phishing.csv", parse_dates=["campaign_date"])
-patching = pd.read_csv(ROOT / "data/patching.csv", parse_dates=["patch_released", "patch_applied"])
-
-# ----------------------------------------------------------------- KPIs ----
-findings["month"] = findings["opened"].dt.to_period("M")
-findings["closed_on_time"] = findings["closed"].notna() & (findings["closed"] <= findings["due"])
-findings["resolved"] = findings["closed"].notna()
-findings["mttr"] = (findings["closed"] - findings["opened"]).dt.days
-
-months = sorted(findings["month"].unique())
-month_labels = [m.strftime("%b %y") for m in months]
-SEVERITIES = ["Critical", "High", "Medium"]
-
-sla_by_sev = {}
-mttr_by_sev = {}
-for sev in SEVERITIES:
-    sla_series, mttr_series = [], []
-    for i, m in enumerate(months):
-        win = months[max(0, i - 2):i + 1]          # 3-month rolling window
-        sub = findings[(findings["month"].isin(win)) & (findings["severity"] == sev)]
-        res = sub[sub["resolved"]]
-        sla_series.append(round(100 * res["closed_on_time"].mean(), 1) if len(res) else None)
-        mttr_series.append(round(res["mttr"].mean(), 1) if len(res) else None)
-    sla_by_sev[sev] = sla_series
-    mttr_by_sev[sev] = mttr_series
-
-# quarter deltas for tiles (last 3 months vs previous 3)
-def window(df, mlist):
-    return df[df["month"].isin(mlist)]
-
-last3, prev3 = months[-3:], months[-6:-3]
-res_last = window(findings, last3); res_last = res_last[res_last["resolved"]]
-res_prev = window(findings, prev3); res_prev = res_prev[res_prev["resolved"]]
-sla_now = round(100 * res_last["closed_on_time"].mean(), 1)
-sla_prev = round(100 * res_prev["closed_on_time"].mean(), 1)
-mttr_high_now = round(res_last[res_last["severity"] == "High"]["mttr"].mean(), 1)
-mttr_high_prev = round(res_prev[res_prev["severity"] == "High"]["mttr"].mean(), 1)
-
-phishing["click_rate"] = round(100 * phishing["clicked"] / phishing["sent"], 1)
-phishing["report_rate"] = round(100 * phishing["reported"] / phishing["sent"], 1)
-click_now = phishing["click_rate"].iloc[-1]
-click_prev = phishing["click_rate"].iloc[-4]
-
-patching["latency"] = (patching["patch_applied"] - patching["patch_released"]).dt.days
-patching["month"] = patching["patch_released"].dt.to_period("M")
-plat_now = int(window(patching, last3)["latency"].median())
-plat_prev = int(window(patching, prev3)["latency"].median())
-patch_by_class = patching[patching["month"].isin(last3)].groupby("asset_class")["latency"].median().sort_values()
-
-# open findings aging
-open_f = findings[~findings["resolved"]].copy()
-open_f["age"] = (pd.Timestamp(TODAY) - open_f["opened"]).dt.days
-buckets = AGE_BUCKETS
-open_f["bucket"] = open_f["age"].map(age_bucket)
-aging = {sev: [int(((open_f["severity"] == sev) & (open_f["bucket"] == b)).sum()) for b in buckets] for sev in SEVERITIES}
-
-# residual risk heatmap + top risks
-heat = [[0] * 5 for _ in range(5)]          # heat[impact-1][likelihood-1]
-heat_items = [[[] for _ in range(5)] for _ in range(5)]
-for _, r in risks.iterrows():
-    li, im = int(r["residual_likelihood"]), int(r["residual_impact"])
-    heat[im - 1][li - 1] += 1
-    heat_items[im - 1][li - 1].append(f'{r["id"]} {r["threat"]}')
-top5 = risks.sort_values("residual_score", ascending=False).head(5)
-high_risks = int((risks["residual_score"] >= 15).sum())
-
-# ------------------------------------------------- executive summary ----
-def arrow(delta, up_is_good):
-    good = (delta > 0) == up_is_good if delta != 0 else True
-    return good
-
-summary = (
-    f"Security posture improved over the last quarter: {sla_now:.0f}% of findings were remediated within SLA "
-    f"(up from {sla_prev:.0f}%), and mean time to remediate High-severity findings fell from {mttr_high_prev:.0f} "
-    f"to {mttr_high_now:.0f} days. The phishing simulation click rate dropped to {click_now:.0f}% "
-    f"(from {click_prev:.0f}% three months earlier) while the median patch latency is now {plat_now} days. "
-    f"{high_risks} risks remain in the High band after treatment; the top residual risks below require "
-    f"management decisions on ownership and funding."
-)
-
-payload = {
-    "months": month_labels,
-    "sla": sla_by_sev,
-    "mttr": mttr_by_sev,
-    "aging": {"buckets": buckets, "data": aging},
-    "phishing": {
-        "labels": [d.strftime("%b %y") for d in phishing["campaign_date"]],
-        "click": list(phishing["click_rate"]),
-        "report": list(phishing["report_rate"]),
-    },
-    "patch": {"labels": list(patch_by_class.index), "values": [int(v) for v in patch_by_class.values]},
-    "heat": heat,
-    "heatItems": heat_items,
-    "targets": {"sla": TARGETS["sla_pct"]["target"], "click": TARGETS["phish_click"]["target"],
-                "patch": TARGETS["patch_latency"]["target"]},
-}
-
-tiles = [
-    ("Findings remediated within SLA", f"{sla_now:.0f}%", sla_now - sla_prev, "pp vs previous quarter", True, "sla_pct", sla_now),
-    ("Mean time to remediate (High)", f"{mttr_high_now:.0f} days", mttr_high_now - mttr_high_prev, "days vs previous quarter", False, "mttr_high", mttr_high_now),
-    ("Phishing click rate", f"{click_now:.0f}%", click_now - click_prev, "pp vs 3 months ago", False, "phish_click", click_now),
-    ("Median patch latency", f"{plat_now} days", plat_now - plat_prev, "days vs previous quarter", False, "patch_latency", plat_now),
-]
 
 STATUS_META = {"good": ("\u2713", "On target"), "warn": ("!", "Attention"), "bad": ("\u2717", "Off target")}
+
+
+class SafeHtml(str):
+    """Marker type for trusted HTML fragments that should not be escaped again."""
+
+
+def safe_json_for_script(obj: Any) -> str:
+    """Serialize JSON safely for inline <script> embedding (prevents </script> breakout)."""
+    return (
+        json.dumps(obj)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def _escape_cell(value: Any) -> str:
+    if isinstance(value, SafeHtml):
+        return str(value)
+    return html_lib.escape("" if value is None else str(value), quote=True)
+
 
 def tile_html(label, value, delta, unit, up_good, kpi, now_value):
     good = (delta <= 0) ^ up_good if delta != 0 else True
@@ -132,43 +50,20 @@ def tile_html(label, value, delta, unit, up_good, kpi, now_value):
     st = tile_status(kpi, now_value)
     icon, word = STATUS_META[st]
     tgt = TARGETS[kpi]["label"]
-    return (f'<div class="tile"><div class="tile-label">{label}</div>'
-            f'<div class="tile-value">{value}</div>'
-            f'<div class="tile-delta {cls}">{sign}{abs(delta):.0f} {unit}</div>'
-            f'<div class="tile-status st-{st}"><span class="st-ic">{icon}</span> {word} \u00b7 {tgt}</div></div>')
+    return (f'<div class="tile"><div class="tile-label">{html_lib.escape(label)}</div>'
+            f'<div class="tile-value">{html_lib.escape(value)}</div>'
+            f'<div class="tile-delta {cls}">{sign}{abs(delta):.0f} {html_lib.escape(unit)}</div>'
+            f'<div class="tile-status st-{st}"><span class="st-ic">{icon}</span> {word} \u00b7 {html_lib.escape(tgt)}</div></div>')
 
-tiles_html = "".join(tile_html(*t) for t in tiles)
 
 def table_html(headers, rows_):
-    head = "".join(f"<th>{h}</th>" for h in headers)
-    body = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows_)
+    head = "".join(f"<th>{_escape_cell(h)}</th>" for h in headers)
+    body = "".join("<tr>" + "".join(f"<td>{_escape_cell(c)}</td>" for c in row) + "</tr>" for row in rows_)
     return f'<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 
-top5_html = table_html(
-    ["ID", "Asset", "Threat", "Owner", "Treatment", "Residual"],
-    [[r["id"], r["asset"], r["threat"], r["owner"], r["treatment"],
-      f'<span class="score s{min(25, r["residual_score"])//1}">{r["residual_score"]}</span>'] for _, r in top5.iterrows()],
-)
-register_html = table_html(
-    ["ID", "Asset", "Threat", "ISO 27001", "L", "I", "Inherent", "Treatment", "Residual", "Owner", "Status"],
-    [[r["id"], r["asset"], r["threat"], r["iso_ref"], r["likelihood"], r["impact"], r["inherent_score"],
-      r["treatment"], r["residual_score"], r["owner"], r["status"]] for _, r in
-     risks.sort_values("residual_score", ascending=False).iterrows()],
-)
 
 def data_table(headers, rows_):
     return f'<details class="tbl"><summary>View data as table</summary>{table_html(headers, rows_)}</details>'
-
-sla_table = data_table(["Month"] + SEVERITIES,
-    [[month_labels[i]] + [sla_by_sev[s][i] if sla_by_sev[s][i] is not None else "–" for s in SEVERITIES] for i in range(len(months))])
-mttr_table = data_table(["Month"] + SEVERITIES,
-    [[month_labels[i]] + [mttr_by_sev[s][i] if mttr_by_sev[s][i] is not None else "–" for s in SEVERITIES] for i in range(len(months))])
-aging_table = data_table(["Age"] + SEVERITIES, [[b] + [aging[s][i] for s in SEVERITIES] for i, b in enumerate(buckets)])
-phish_table = data_table(["Campaign", "Click rate %", "Report rate %"],
-    [[payload["phishing"]["labels"][i], payload["phishing"]["click"][i], payload["phishing"]["report"][i]]
-     for i in range(len(phishing))])
-patch_table = data_table(["Asset class", "Median latency (days)"],
-    list(zip(payload["patch"]["labels"], payload["patch"]["values"])))
 
 HTML = """<!doctype html>
 <html lang="en">
@@ -405,6 +300,49 @@ details.reg .card-inner { overflow-x: auto; margin-top: 10px; max-width: 100%; }
   .heat .cell { font-size: 12.5px; }
 }
 footer { color: var(--color-text-muted); font-size: 12px; margin-top: 30px; }
+/* optional live-API toolbar, modals & assistant drawer (hidden in offline/static mode) */
+#liveBar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px;
+  padding: 10px 14px; border-radius: 10px; background: var(--color-surface); border: 1px solid var(--color-primary); }
+#liveBar[hidden] { display: none; }
+.live-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+  color: var(--color-success); margin-right: auto; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-success); display: inline-block; }
+.live-btn { border: 1px solid var(--color-border); background: var(--color-surface-elevated);
+  color: var(--color-text-primary); border-radius: 8px; padding: 6px 11px; font: 600 12.5px/1.2 var(--font-sans); cursor: pointer; }
+.live-btn:hover { background: var(--color-secondary); color: var(--color-on-secondary); border-color: var(--color-border-strong); }
+.live-btn.primary { background: var(--color-primary); color: var(--color-badge-ink); border-color: var(--color-primary); }
+.live-btn.primary:hover { background: var(--color-primary-hover); color: var(--color-badge-ink); }
+.live-modal-bg { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.55);
+  display: flex; align-items: center; justify-content: center; padding: 16px; }
+.live-modal-bg[hidden] { display: none; }
+.live-modal { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; background: var(--color-surface);
+  border: 1px solid var(--color-border-strong); border-radius: 12px; padding: 18px 20px; box-shadow: 0 12px 32px var(--color-shadow); }
+.live-modal h3 { margin: 0 0 10px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+.live-modal label { display: block; font-size: 12px; color: var(--color-text-secondary); margin: 8px 0 3px; font-weight: 600; }
+.live-modal input, .live-modal select, .live-modal textarea { width: 100%; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-primary); font: 13px var(--font-sans); }
+.live-modal textarea { font-family: var(--font-mono); font-size: 12px; min-height: 120px; }
+.live-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.live-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+.live-msg { margin-top: 10px; font-size: 12.5px; color: var(--color-text-secondary); white-space: pre-wrap; }
+.insight-item { border-top: 1px solid var(--color-grid); padding: 8px 0; font-size: 12.5px; }
+#assistantFab { position: fixed; right: 20px; bottom: 20px; z-index: 40; border: 1px solid var(--color-border-strong);
+  background: var(--color-primary); color: var(--color-badge-ink); border-radius: 999px; padding: 9px 16px;
+  font: 600 13px/1 var(--font-sans); cursor: pointer; box-shadow: 0 4px 14px var(--color-shadow); }
+#assistantFab:hover { background: var(--color-primary-hover); }
+#assistantDrawer { position: fixed; right: 20px; bottom: 68px; z-index: 45; width: min(390px, calc(100vw - 32px));
+  background: var(--color-surface); border: 1px solid var(--color-border-strong); border-radius: 12px;
+  padding: 14px; box-shadow: 0 10px 28px var(--color-shadow); }
+#assistantDrawer h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+#assistantDrawer form { display: flex; gap: 6px; margin-top: 8px; }
+#assistantDrawer input { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--color-border);
+  background: var(--color-background); color: var(--color-text-primary); font: 13px var(--font-sans); }
+#assistantDrawer button[type="submit"] { border: 1px solid var(--color-border-strong); background: var(--color-secondary);
+  color: var(--color-on-secondary); border-radius: 8px; padding: 0 12px; font-weight: 600; cursor: pointer; }
+#assistantOut { margin-top: 10px; font-size: 12.5px; color: var(--color-text-primary); max-height: 220px; overflow-y: auto; }
+#assistantCitations { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+#assistantCitations span { font-family: var(--font-mono); font-size: 11px; padding: 2px 6px; border-radius: 6px;
+  background: var(--color-accent-tint); color: var(--color-primary); }
 __SHARED_THEME_CSS__
 </style>
 </head>
@@ -413,12 +351,20 @@ __TOPBAR__
 <div class="wrap">
 <header>
   <h1>Security Risk &amp; KPI Dashboard</h1>
-  <span class="sub">Example Corp · reporting period Nov 2025 – Oct 2026 · generated __TODAY__</span>
+  <span class="sub" id="dashSub">Example Corp · reporting period __PERIOD__ · generated __TODAY__</span>
 </header>
 
+<div id="liveBar" hidden>
+  <span class="live-pill"><span class="live-dot"></span> Live API Connected (SQLite)</span>
+  <button id="btnAddRisk" class="live-btn primary" type="button">+ Add Risk</button>
+  <button id="btnIngest" class="live-btn" type="button">Ingest Events</button>
+  <button id="btnInsights" class="live-btn" type="button">AI Insights &amp; Summary</button>
+  <button id="btnRefresh" class="live-btn" type="button">Refresh</button>
+</div>
+
 <h2>Executive summary</h2>
-<div class="card summary">__SUMMARY__</div>
-<div class="tiles">__TILES__</div>
+<div class="card summary" id="summaryCard">__SUMMARY__</div>
+<div class="tiles" id="tilesGrid">__TILES__</div>
 
 <div class="grid2" style="margin-top:14px">
   <div class="card">
@@ -430,7 +376,7 @@ __TOPBAR__
   <div class="card">
     <h3>Top residual risks</h3>
     <p class="note">Highest risk after current treatment · full register below</p>
-    <div style="overflow-x:auto">__TOP5__</div>
+    <div id="top5Box" style="overflow-x:auto">__TOP5__</div>
   </div>
 </div>
 
@@ -469,8 +415,8 @@ __TOPBAR__
 </div>
 
 <details class="reg">
-  <summary>Full risk register (__NRISKS__ risks)</summary>
-  <div class="card card-inner">__REGISTER__</div>
+  <summary>Full risk register (<span id="registerCount">__NRISKS__</span> risks)</summary>
+  <div class="card card-inner" id="registerBox">__REGISTER__</div>
 </details>
 
 <footer>Methodology: 5×5 scoring aligned to ISO 27005 / NIST SP 800-30 · data is synthetic demo data ·
@@ -478,8 +424,80 @@ built with Python + Chart.js · <span id="src">github.com/Devleo05/rskd</span></
 </div>
 
 <div id="heatTip"></div>
+<div id="riskModal" class="live-modal-bg" hidden>
+  <div class="live-modal" role="dialog" aria-label="Add or Update Risk">
+    <h3><span>Add / Update Risk</span><button class="live-btn" type="button" data-close="riskModal">×</button></h3>
+    <form id="riskForm">
+      <div class="live-row2">
+        <div><label for="rfId">Risk ID</label><input id="rfId" required value="R-101"></div>
+        <div><label for="rfIso">ISO 27001 Ref</label><input id="rfIso" required value="A.8.28"></div>
+      </div>
+      <div class="live-row2">
+        <div><label for="rfAsset">Asset</label><input id="rfAsset" required value="Public REST API"></div>
+        <div><label for="rfOwner">Owner</label><input id="rfOwner" required value="Engineering Lead"></div>
+      </div>
+      <label for="rfThreat">Threat</label><input id="rfThreat" required value="Unauthenticated API abuse">
+      <label for="rfControls">Controls</label><input id="rfControls" value="OAuth2 token validation; rate limiting">
+      <div class="live-row2">
+        <div><label for="rfLik">Inherent Likelihood (1–5)</label><input id="rfLik" type="number" min="1" max="5" value="4" required></div>
+        <div><label for="rfImp">Inherent Impact (1–5)</label><input id="rfImp" type="number" min="1" max="5" value="5" required></div>
+      </div>
+      <div class="live-row2">
+        <div><label for="rfRLik">Residual Likelihood (1–5)</label><input id="rfRLik" type="number" min="1" max="5" value="3" required></div>
+        <div><label for="rfRImp">Residual Impact (1–5)</label><input id="rfRImp" type="number" min="1" max="5" value="5" required></div>
+      </div>
+      <div class="live-row2">
+        <div><label for="rfTreat">Treatment</label><select id="rfTreat"><option>Mitigate</option><option>Accept</option><option>Transfer</option><option>Avoid</option></select></div>
+        <div><label for="rfStatus">Status</label><select id="rfStatus"><option>Open</option><option>In progress</option><option>Closed</option></select></div>
+      </div>
+      <div class="live-actions"><button class="live-btn" type="button" data-close="riskModal">Cancel</button><button class="live-btn primary" type="submit">Save Risk</button></div>
+      <div id="riskMsg" class="live-msg"></div>
+    </form>
+  </div>
+</div>
+<div id="ingestModal" class="live-modal-bg" hidden>
+  <div class="live-modal" role="dialog" aria-label="Ingest Security Events">
+    <h3><span>Ingest Security Events</span><button class="live-btn" type="button" data-close="ingestModal">×</button></h3>
+    <form id="ingestForm">
+      <label for="ingSource">Source Format</label>
+      <select id="ingSource">
+        <option value="splunk">Splunk Notable Events (JSON)</option>
+        <option value="sentinel">Microsoft Sentinel Alerts (JSON)</option>
+        <option value="qradar">IBM QRadar Offenses (JSON)</option>
+        <option value="syslog">Syslog / CEF / LEEF (Lines)</option>
+        <option value="json">Generic Security Events (JSON)</option>
+      </select>
+      <label for="ingPayload">Payload</label>
+      <textarea id="ingPayload" required></textarea>
+      <div class="live-actions">
+        <button id="btnLoadSample" class="live-btn" type="button">Load Sample</button>
+        <button class="live-btn" type="button" data-close="ingestModal">Cancel</button>
+        <button class="live-btn primary" type="submit">Ingest &amp; Normalize</button>
+      </div>
+      <div id="ingestMsg" class="live-msg"></div>
+    </form>
+  </div>
+</div>
+<div id="insightsModal" class="live-modal-bg" hidden>
+  <div class="live-modal" role="dialog" aria-label="AI Insights and Incident Summary">
+    <h3><span>AI Insights &amp; Incident Summary</span><button class="live-btn" type="button" data-close="insightsModal">×</button></h3>
+    <div id="insightsBody" class="live-msg">Loading...</div>
+    <div class="live-actions"><button class="live-btn" type="button" data-close="insightsModal">Close</button></div>
+  </div>
+</div>
+<button id="assistantFab" type="button" hidden aria-controls="assistantDrawer" aria-expanded="false">Ask rskd</button>
+<aside id="assistantDrawer" hidden aria-label="Dashboard Assistant">
+  <h3><span>Dashboard Assistant</span><button id="assistantClose" type="button" aria-label="Close" style="background:none;border:0;color:var(--color-text-muted);cursor:pointer;font-size:16px">×</button></h3>
+  <div class="note" style="margin:0;font-size:11.5px;color:var(--color-text-muted)">Read-only queries backed by rskd KPIs &amp; SQLite</div>
+  <form id="assistantForm">
+    <input id="assistantInput" type="text" placeholder="e.g. Which critical risks are unresolved > 30 days?" autocomplete="off" required>
+    <button type="submit">Ask</button>
+  </form>
+  <div id="assistantOut"></div>
+  <div id="assistantCitations"></div>
+</aside>
 <script>
-const DATA = __PAYLOAD__;
+let DATA = __PAYLOAD__;
 
 /* ---------- theme ---------- */
 __THEME_TOGGLE_JS__
@@ -625,7 +643,7 @@ function renderCharts() {
       datasets: [ line({ label: 'Click rate', data: DATA.phishing.click }, cssVar('--color-chart-alert')),
                   line({ label: 'Report rate', data: DATA.phishing.report }, cssVar('--color-chart-positive')) ] },
     options: { ...baseOpts('%', false), plugins: { ...baseOpts('%', false).plugins,
-      targetLine: { value: DATA.targets.click, label: 'click target < ' + DATA.targets.click + '%' } } } }));
+      targetLine: { value: DATA.targets.click, label: 'click target ≤ ' + DATA.targets.click + '%' } } } }));
 
   charts.push(new Chart(patchChart, { type: 'bar',
     data: { labels: DATA.patch.labels,
@@ -642,32 +660,386 @@ function renderCharts() {
 }
 function renderAll() { renderHeat(); renderCharts(); }
 renderAll();
+
+/* ---------- optional live-API interactive layer & assistant drawer ---------- */
+(function initLiveMode() {
+  if (!location.protocol.startsWith('http')) return;
+  const liveBar = document.getElementById('liveBar');
+  const fab = document.getElementById('assistantFab');
+  const drawer = document.getElementById('assistantDrawer');
+  const closeBtn = document.getElementById('assistantClose');
+  const form = document.getElementById('assistantForm');
+  const input = document.getElementById('assistantInput');
+  const out = document.getElementById('assistantOut');
+  const cites = document.getElementById('assistantCitations');
+  if (!fab || !drawer) return;
+
+  function makeTable(headers, rows, scoreColIdx) {
+    const tbl = document.createElement('table');
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    headers.forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+    thead.appendChild(hr); tbl.appendChild(thead);
+    const tbody = document.createElement('tbody');
+    rows.forEach(row => {
+      const tr = document.createElement('tr');
+      row.forEach((val, idx) => {
+        const td = document.createElement('td');
+        if (idx === scoreColIdx) {
+          const sp = document.createElement('span');
+          const n = Math.max(1, Math.min(25, Math.round(Number(val) || 1)));
+          sp.className = 'score s' + n;
+          sp.textContent = String(val);
+          td.appendChild(sp);
+        } else {
+          td.textContent = val == null ? '' : String(val);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    return tbl;
+  }
+
+  function renderTilesLive(k) {
+    const grid = document.getElementById('tilesGrid');
+    if (!grid) return;
+    const statusMeta = { good: ['\u2713', 'On target'], warn: ['!', 'Attention'], bad: ['\u2717', 'Off target'] };
+    const defs = [
+      ['Findings remediated within SLA', Math.round(k.sla_now) + '%', k.sla_now - k.sla_prev, 'pp vs previous quarter', true, 'sla_pct', 'target ≥ 90%'],
+      ['Mean time to remediate (High)', Math.round(k.mttr_high_now) + ' days', k.mttr_high_now - k.mttr_high_prev, 'days vs previous quarter', false, 'mttr_high', 'target ≤ 30 days'],
+      ['Phishing click rate', Math.round(k.click_now) + '%', k.click_now - k.click_prev, 'pp vs 3 months ago', false, 'phish_click', 'target ≤ 10%'],
+      ['Median patch latency', k.plat_now + ' days', k.plat_now - k.plat_prev, 'days vs previous quarter', false, 'patch_latency', 'target ≤ 14 days'],
+    ];
+    grid.replaceChildren();
+    defs.forEach(([label, val, delta, unit, upGood, key, tgt]) => {
+      const tile = document.createElement('div'); tile.className = 'tile';
+      const d1 = document.createElement('div'); d1.className = 'tile-label'; d1.textContent = label;
+      const d2 = document.createElement('div'); d2.className = 'tile-value'; d2.textContent = val;
+      const good = delta !== 0 ? ((delta <= 0) !== upGood) : true;
+      const sign = delta > 0 ? '+' : delta < 0 ? '\u2212' : '\u00b1';
+      const d3 = document.createElement('div'); d3.className = 'tile-delta ' + (good ? 'good' : 'bad');
+      d3.textContent = `${sign}${Math.abs(delta).toFixed(0)} ${unit}`;
+      const st = (k.tile_statuses && k.tile_statuses[key]) || 'warn';
+      const [ic, word] = statusMeta[st] || statusMeta.warn;
+      const d4 = document.createElement('div'); d4.className = 'tile-status st-' + st;
+      const sp = document.createElement('span'); sp.className = 'st-ic'; sp.textContent = ic;
+      d4.appendChild(sp); d4.appendChild(document.createTextNode(` ${word} · ${tgt}`));
+      tile.append(d1, d2, d3, d4);
+      grid.appendChild(tile);
+    });
+  }
+
+  async function refreshFromApi() {
+    const [kResp, rResp] = await Promise.all([fetch('/api/kpis'), fetch('/api/risks')]);
+    if (!kResp.ok || !rResp.ok) return;
+    const k = await kResp.json();
+    const risks = await rResp.json();
+    DATA = k.payload;
+    const sumEl = document.getElementById('summaryCard');
+    if (sumEl) sumEl.textContent = k.summary;
+    const subEl = document.getElementById('dashSub');
+    if (subEl) subEl.textContent = `Example Corp · reporting period ${k.period_label} · live as of ${k.as_of_date}`;
+    renderTilesLive(k);
+    renderAll();
+    const top5Box = document.getElementById('top5Box');
+    if (top5Box) {
+      top5Box.replaceChildren(makeTable(
+        ['ID', 'Asset', 'Threat', 'Owner', 'Treatment', 'Residual'],
+        risks.slice(0, 5).map(r => [r.id, r.asset, r.threat, r.owner, r.treatment, r.residual_score]),
+        5
+      ));
+    }
+    const regBox = document.getElementById('registerBox');
+    if (regBox) {
+      regBox.replaceChildren(makeTable(
+        ['ID', 'Asset', 'Threat', 'ISO 27001', 'L', 'I', 'Inherent', 'Treatment', 'Residual', 'Owner', 'Status'],
+        risks.map(r => [r.id, r.asset, r.threat, r.iso_ref, r.likelihood, r.impact, r.inherent_score, r.treatment, r.residual_score, r.owner, r.status]),
+        -1
+      ));
+    }
+    const regCnt = document.getElementById('registerCount');
+    if (regCnt) regCnt.textContent = String(risks.length);
+  }
+
+  const SAMPLES = {
+    splunk: JSON.stringify([{ notable_id: 'SPL-LIVE-1', rule_name: 'Brute Force Detected', rule_description: 'Repeated SSH failures on VPN', risk_score: 85, src_ip: '192.168.10.45', _time: '2026-10-15T10:00:00Z', host: 'VPN gateway', owner: 'CISO' }], null, 2),
+    sentinel: JSON.stringify([{ SystemAlertId: 'SEN-LIVE-1', AlertName: 'Impossible Travel', Description: 'Concurrent logins from 2 regions', Severity: 'High', IPAddress: '198.51.100.24', TimeGenerated: '2026-10-16T09:00:00Z', CompromisedEntity: 'Active Directory', Owner: 'Head of IT' }], null, 2),
+    qradar: JSON.stringify([{ offense_id: 9001, offense_type: 'Exploit Attempt', magnitude: 9, sourceip: '203.0.113.55', start_time: '2026-10-17T08:00:00Z', asset: 'Public REST API', description: 'RCE exploit attempt detected', assigned_to: 'Engineering Lead' }], null, 2),
+    syslog: '<131>1 2026-10-18T11:15:00Z vpn-gw-01 sshd 4120 AUTH-LIVE - Failed password for admin from 203.0.113.19 to 10.0.0.1\\n<134>1 2026-10-18T12:00:00Z fw-01 CEF - - - CEF:0|PaloAlto|PAN-OS|10.2|CEF-LIVE-1|SQL Injection|9|src=198.51.100.77 dhost=Customer web portal rt=2026-10-18T12:00:00Z msg=Blocked SQLi payload',
+    json: JSON.stringify([{ event_id: 'JSON-LIVE-1', source: 'CrowdStrike', event_type: 'Malware', severity: 'Critical', src_ip: '10.0.0.15', timestamp: '2026-10-19T10:00:00Z', asset: 'Employee endpoints', description: 'Suspicious PowerShell execution', risk_score: 92, owner: 'IT Operations Lead' }], null, 2),
+  };
+
+  fetch('/api/health').then(r => r.ok ? r.json() : null).then(data => {
+    if (!data || data.status !== 'ok') return;
+    if (liveBar) liveBar.hidden = false;
+    fab.hidden = false;
+    refreshFromApi().catch(() => {});
+  }).catch(() => {});
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => { const m = document.getElementById(btn.dataset.close); if (m) m.hidden = true; });
+  });
+
+  const btnAddRisk = document.getElementById('btnAddRisk');
+  const riskModal = document.getElementById('riskModal');
+  const riskForm = document.getElementById('riskForm');
+  const riskMsg = document.getElementById('riskMsg');
+  if (btnAddRisk && riskModal) btnAddRisk.addEventListener('click', () => { riskMsg.textContent = ''; riskModal.hidden = false; });
+  if (riskForm) riskForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    riskMsg.textContent = 'Saving...';
+    const payload = {
+      id: document.getElementById('rfId').value.trim(),
+      iso_ref: document.getElementById('rfIso').value.trim(),
+      asset: document.getElementById('rfAsset').value.trim(),
+      owner: document.getElementById('rfOwner').value.trim(),
+      threat: document.getElementById('rfThreat').value.trim(),
+      controls: document.getElementById('rfControls').value.trim(),
+      likelihood: Number(document.getElementById('rfLik').value),
+      impact: Number(document.getElementById('rfImp').value),
+      residual_likelihood: Number(document.getElementById('rfRLik').value),
+      residual_impact: Number(document.getElementById('rfRImp').value),
+      treatment: document.getElementById('rfTreat').value,
+      status: document.getElementById('rfStatus').value,
+    };
+    try {
+      const resp = await fetch('/api/risks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const body = await resp.json();
+      if (!resp.ok) { riskMsg.textContent = JSON.stringify(body.detail || body); return; }
+      riskMsg.textContent = `Saved ${body.id} (residual ${body.residual_score} · ${body.residual_band}).`;
+      await refreshFromApi();
+    } catch (err) { riskMsg.textContent = 'Failed to save risk.'; }
+  });
+
+  const btnIngest = document.getElementById('btnIngest');
+  const ingestModal = document.getElementById('ingestModal');
+  const ingSource = document.getElementById('ingSource');
+  const ingPayload = document.getElementById('ingPayload');
+  const ingestMsg = document.getElementById('ingestMsg');
+  const btnLoadSample = document.getElementById('btnLoadSample');
+  const ingestForm = document.getElementById('ingestForm');
+  if (btnLoadSample) btnLoadSample.addEventListener('click', () => { ingPayload.value = SAMPLES[ingSource.value] || ''; });
+  if (btnIngest && ingestModal) btnIngest.addEventListener('click', () => {
+    ingestMsg.textContent = '';
+    if (!ingPayload.value.trim()) ingPayload.value = SAMPLES[ingSource.value] || '';
+    ingestModal.hidden = false;
+  });
+  if (ingSource) ingSource.addEventListener('change', () => { ingPayload.value = SAMPLES[ingSource.value] || ''; });
+  if (ingestForm) ingestForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    ingestMsg.textContent = 'Ingesting & normalizing...';
+    const src = ingSource.value;
+    let bodyObj;
+    try {
+      bodyObj = src === 'syslog'
+        ? { lines: ingPayload.value.split('\\n').map(l => l.trim()).filter(Boolean) }
+        : { records: JSON.parse(ingPayload.value) };
+    } catch (err) { ingestMsg.textContent = 'Invalid JSON payload: ' + err.message; return; }
+    try {
+      const resp = await fetch('/api/ingest/' + encodeURIComponent(src), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bodyObj) });
+      const res = await resp.json();
+      if (!resp.ok) { ingestMsg.textContent = res.detail || 'Ingestion failed.'; return; }
+      ingestMsg.textContent = `Ingested (${res.source}): raw=${res.raw_count}, valid=${res.valid_count}, deduped=${res.deduplicated_count}, rejected=${res.rejected_count}.`;
+      await refreshFromApi();
+    } catch (err) { ingestMsg.textContent = 'Ingestion request failed.'; }
+  });
+
+  const btnInsights = document.getElementById('btnInsights');
+  const insightsModal = document.getElementById('insightsModal');
+  const insightsBody = document.getElementById('insightsBody');
+  if (btnInsights && insightsModal) btnInsights.addEventListener('click', async () => {
+    insightsModal.hidden = false;
+    insightsBody.textContent = 'Generating insights & incident summary...';
+    try {
+      const [iResp, sResp] = await Promise.all([
+        fetch('/api/ai/insights'),
+        fetch('/api/ai/summarize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      ]);
+      const ins = await iResp.json();
+      const sum = await sResp.json();
+      insightsBody.replaceChildren();
+      const addSection = (title, lines) => {
+        const div = document.createElement('div'); div.className = 'insight-item';
+        const b = document.createElement('strong'); b.textContent = title; div.appendChild(b);
+        lines.forEach(t => { const p = document.createElement('div'); p.textContent = t; div.appendChild(p); });
+        insightsBody.appendChild(div);
+      };
+      addSection(`Executive Narrative (${ins.mode})`, [ins.executive_narrative]);
+      addSection('KPI Trends', ins.trend_explanations || []);
+      addSection('ISO 27001 Remediation Recommendations', (ins.recommendations || []).map(r => `[${r.risk_id} · ${r.iso_ref}] ${r.action}`));
+      addSection(`Incident Summary (${sum.mode})`, [sum.headline, sum.potential_business_impact]);
+    } catch (err) { insightsBody.textContent = 'Failed to load insights.'; }
+  });
+
+  const btnRefresh = document.getElementById('btnRefresh');
+  if (btnRefresh) btnRefresh.addEventListener('click', () => { refreshFromApi().catch(() => {}); });
+
+  fab.addEventListener('click', () => {
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    fab.setAttribute('aria-expanded', String(open));
+    if (open) input.focus();
+  });
+  closeBtn.addEventListener('click', () => {
+    drawer.hidden = true;
+    fab.setAttribute('aria-expanded', 'false');
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    out.textContent = 'Querying dashboard...';
+    cites.replaceChildren();
+    try {
+      const resp = await fetch('/api/assistant/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q })
+      });
+      const body = await resp.json();
+      if (!resp.ok) { out.textContent = body.detail || 'Query failed.'; return; }
+      out.textContent = body.answer || 'No results.';
+      (body.cited_ids || []).forEach(id => {
+        const tag = document.createElement('span');
+        tag.textContent = id;
+        cites.appendChild(tag);
+      });
+    } catch (err) {
+      out.textContent = 'Assistant unavailable.';
+    }
+  });
+})();
 </script>
 </body>
 </html>
 """
 
-chartjs = (ROOT / "vendor/chart.umd.js").read_text()
-html = (HTML
-    .replace("__FONT_LINKS__", FONT_LINKS_HTML)
-    .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
-    .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
-    .replace("__TOPBAR__", render_topbar("./dashboard.html"))
-    .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js("renderAll();"))
-    .replace("__CHARTJS__", chartjs)
-    .replace("__PAYLOAD__", json.dumps(payload))
-    .replace("__SUMMARY__", summary)
-    .replace("__TILES__", tiles_html)
-    .replace("__TOP5__", top5_html)
-    .replace("__SLA_TABLE__", sla_table)
-    .replace("__MTTR_TABLE__", mttr_table)
-    .replace("__AGING_TABLE__", aging_table)
-    .replace("__PHISH_TABLE__", phish_table)
-    .replace("__PATCH_TABLE__", patch_table)
-    .replace("__REGISTER__", register_html)
-    .replace("__NRISKS__", str(len(risks)))
-    .replace("__TODAY__", TODAY.isoformat()))
+def render_dashboard_html(metrics: dict[str, Any]) -> str:
+    """Render the self-contained dashboard HTML string from computed metrics."""
+    sla_now = metrics["sla_now"]
+    sla_prev = metrics["sla_prev"]
+    mttr_high_now = metrics["mttr_high_now"]
+    mttr_high_prev = metrics["mttr_high_prev"]
+    click_now = metrics["click_now"]
+    click_prev = metrics["click_prev"]
+    plat_now = metrics["plat_now"]
+    plat_prev = metrics["plat_prev"]
+    month_labels = metrics["month_labels"]
+    sla_by_sev = metrics["sla_by_sev"]
+    mttr_by_sev = metrics["mttr_by_sev"]
+    aging = metrics["aging"]
+    payload = metrics["payload"]
+    top5 = metrics["top5"]
+    sorted_risks = metrics["sorted_risks"]
 
-(DIST / "dashboard.html").write_text(html)
-print(f"dist/dashboard.html written ({len(html)//1024} KB)")
-print("Summary:", summary)
+    tiles = [
+        ("Findings remediated within SLA", f"{sla_now:.0f}%", sla_now - sla_prev, "pp vs previous quarter", True, "sla_pct", sla_now),
+        ("Mean time to remediate (High)", f"{mttr_high_now:.0f} days", mttr_high_now - mttr_high_prev, "days vs previous quarter", False, "mttr_high", mttr_high_now),
+        ("Phishing click rate", f"{click_now:.0f}%", click_now - click_prev, "pp vs 3 months ago", False, "phish_click", click_now),
+        ("Median patch latency", f"{plat_now} days", plat_now - plat_prev, "days vs previous quarter", False, "patch_latency", plat_now),
+    ]
+    tiles_html = "".join(tile_html(*t) for t in tiles)
+
+    def _score_badge(val: Any) -> SafeHtml:
+        try:
+            cls_num = max(1, min(25, int(round(float(val)))))
+        except (TypeError, ValueError):
+            cls_num = 1
+        return SafeHtml(f'<span class="score s{cls_num}">{html_lib.escape(str(val), quote=True)}</span>')
+
+    top5_html = table_html(
+        ["ID", "Asset", "Threat", "Owner", "Treatment", "Residual"],
+        [[r["id"], r["asset"], r["threat"], r["owner"], r["treatment"], _score_badge(r["residual_score"])]
+         for _, r in top5.iterrows()],
+    )
+    register_html = table_html(
+        ["ID", "Asset", "Threat", "ISO 27001", "L", "I", "Inherent", "Treatment", "Residual", "Owner", "Status"],
+        [[r["id"], r["asset"], r["threat"], r["iso_ref"], r["likelihood"], r["impact"], r["inherent_score"],
+          r["treatment"], r["residual_score"], r["owner"], r["status"]] for _, r in sorted_risks.iterrows()],
+    )
+
+    sla_table = data_table(
+        ["Month"] + SEVERITIES,
+        [[month_labels[i]] + [sla_by_sev[s][i] if sla_by_sev[s][i] is not None else "–" for s in SEVERITIES]
+         for i in range(len(month_labels))],
+    )
+    mttr_table = data_table(
+        ["Month"] + SEVERITIES,
+        [[month_labels[i]] + [mttr_by_sev[s][i] if mttr_by_sev[s][i] is not None else "–" for s in SEVERITIES]
+         for i in range(len(month_labels))],
+    )
+    aging_table = data_table(
+        ["Age"] + SEVERITIES,
+        [[b] + [aging[s][i] for s in SEVERITIES] for i, b in enumerate(AGE_BUCKETS)],
+    )
+    phish_table = data_table(
+        ["Campaign", "Click rate %", "Report rate %"],
+        [[payload["phishing"]["labels"][i], payload["phishing"]["click"][i], payload["phishing"]["report"][i]]
+         for i in range(len(payload["phishing"]["labels"]))],
+    )
+    patch_table = data_table(
+        ["Asset class", "Median latency (days)"],
+        list(zip(payload["patch"]["labels"], payload["patch"]["values"])),
+    )
+
+    chartjs = (ROOT / "vendor/chart.umd.js").read_text()
+    return (
+        HTML
+        .replace("__FONT_LINKS__", FONT_LINKS_HTML)
+        .replace("__PRE_PAINT__", PRE_PAINT_THEME_SCRIPT)
+        .replace("__SHARED_THEME_CSS__", SHARED_THEME_CSS)
+        .replace("__TOPBAR__", render_topbar("./dashboard.html"))
+        .replace("__THEME_TOGGLE_JS__", render_theme_toggle_js("renderAll();"))
+        .replace("__CHARTJS__", chartjs)
+        .replace("__PAYLOAD__", safe_json_for_script(payload))
+        .replace("__SUMMARY__", html_lib.escape(metrics["summary"]))
+        .replace("__TILES__", tiles_html)
+        .replace("__TOP5__", top5_html)
+        .replace("__SLA_TABLE__", sla_table)
+        .replace("__MTTR_TABLE__", mttr_table)
+        .replace("__AGING_TABLE__", aging_table)
+        .replace("__PHISH_TABLE__", phish_table)
+        .replace("__PATCH_TABLE__", patch_table)
+        .replace("__REGISTER__", register_html)
+        .replace("__NRISKS__", str(metrics["n_risks"]))
+        .replace("__PERIOD__", html_lib.escape(metrics["period_label"]))
+        .replace("__TODAY__", metrics["as_of_date"].isoformat())
+    )
+
+
+def build(
+    data_dir: Path | str | None = None,
+    out_path: Path | str | None = None,
+    as_of_date: date | None = None,
+    *,
+    with_ai: bool = False,
+    ai_provider: Any = None,
+) -> Path:
+    """Compute metrics from CSVs/DB and write the rendered dashboard HTML."""
+    metrics = load_and_compute(data_dir or (ROOT / "data"), as_of_date=as_of_date)
+    if with_ai:
+        from ai import generate_risk_insights
+
+        top_risks = metrics["top5"].to_dict(orient="records") if not metrics["top5"].empty else []
+        insights = generate_risk_insights(metrics, top_risks, provider=ai_provider)
+        metrics["summary"] = insights.executive_narrative
+    rendered = render_dashboard_html(metrics)
+    target = Path(out_path) if out_path else (DIST / "dashboard.html")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(rendered)
+    print(f"{target.relative_to(ROOT) if target.is_relative_to(ROOT) else target} written ({len(rendered)//1024} KB)")
+    print("Summary:", metrics["summary"])
+    return target
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Build the static rskd HTML dashboard.")
+    parser.add_argument(
+        "--with-ai",
+        action="store_true",
+        help="Opt-in: enrich the executive summary using the configured AI provider (falls back cleanly if disabled).",
+    )
+    cli_args = parser.parse_args()
+    build(with_ai=cli_args.with_ai)

@@ -38,13 +38,13 @@ def render_nav_links(active_href: str) -> str:
 
 
 def render_theme_button(extra_class: str = "") -> str:
-    """Render the unified Dashboard-style theme toggle button with sun/moon SVG icons."""
+    """Render the unified icon-only Sun/Moon theme toggle button across all 4 pages."""
     cls_attr = f' class="{extra_class}"' if extra_class else ""
     return (
-        f'<button id="themeBtn"{cls_attr} type="button" aria-label="Toggle color theme">'
-        f'<span class="theme-ic-sun">{icon("sun", 15)}</span>'
-        f'<span class="theme-ic-moon">{icon("moon", 15)}</span>'
-        f'<span>Theme</span></button>'
+        f'<button id="themeBtn"{cls_attr} type="button" aria-label="Toggle color theme" title="Toggle color theme">'
+        f'<span class="theme-ic-sun">{icon("sun", 16)}</span>'
+        f'<span class="theme-ic-moon">{icon("moon", 16)}</span>'
+        f'</button>'
     )
 
 
