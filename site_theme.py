@@ -110,19 +110,18 @@ header.site-topbar,
   margin-left: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text-secondary);
   border-radius: 8px;
-  padding: 0 12px;
+  padding: 0;
   cursor: pointer;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
   line-height: 1;
   box-shadow: none;
+  flex-shrink: 0;
 }
 .site-topbar #themeBtn:hover {
   background: var(--color-secondary);
