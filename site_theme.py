@@ -30,6 +30,7 @@ SHARED_THEME_CSS = r"""
 
 /* Unified Dashboard Typography & Overflow Guard across all pages */
 html, body { max-width: 100%; overflow-x: clip; }
+[id], h1, h2, h3, h4, .ws-bar, #backBtn { scroll-margin-top: 76px; }
 body { font-family: var(--font-sans); }
 h1, h2 { font-family: var(--font-serif); letter-spacing: -0.02em; }
 code, pre, td, .tile-value, .p-val, .m-cell, .step-meta, .formula-block code, .fb-score {

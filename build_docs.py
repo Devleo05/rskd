@@ -216,8 +216,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
   max-width: 1360px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr) 220px;
-  gap: 28px;
+  grid-template-columns: 250px minmax(0, 1fr) 200px;
+  gap: 24px;
   padding: 24px 20px 64px;
   align-items: start;
 }
@@ -510,7 +510,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 /* Right Table of Contents */
 .toc {
   position: sticky;
-  top: 66px;
+  top: 72px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
   font-size: 12.5px;
   border-left: 1px solid var(--color-border);
   padding-left: 14px;
@@ -576,8 +578,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .m-diagram-box svg { width: 100%; min-width: 640px; height: auto; display: block; }
 
 /* Responsive */
-@media (max-width: 1120px) {
-  .docs-shell { grid-template-columns: 250px minmax(0, 1fr); }
+@media (max-width: 980px) {
+  .docs-shell { grid-template-columns: 240px minmax(0, 1fr); }
   .toc { display: none; }
 }
 @media (max-width: 820px) {
